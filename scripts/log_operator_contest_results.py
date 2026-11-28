@@ -96,7 +96,8 @@ CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L1", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 132029, 107.44, 0.0),
     ("L2", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 52838, 146.40, 0.0),
     ("L3", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 59213, 143.46, 0.0),
-    ("L2", "$5K Draft Time Matchups Presented by Miller Lite", 55584, 1890, 5000.0, 12421, 146.40, 0.0),
+    ("L2", "$5K Draft Time Matchups presented by Miller Lite", 55584, 1890, 5000.0, 12421, 146.40, 0.0),
+    ("L1", "$25K Pylon [Single Entry]", 9908, 2576, 25000.0, 8926, 107.44, 0.0),
 ]
 
 
