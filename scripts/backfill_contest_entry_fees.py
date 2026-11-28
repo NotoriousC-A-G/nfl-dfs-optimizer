@@ -27,6 +27,7 @@ def _money(text: str) -> float:
 
 def _norm(name: str) -> str:
     name = re.sub(r"\s*\(\d+/\d+\)\s*$", "", name.strip())
+    name = re.sub(r"\s*\((?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)\)\s*$", "", name)  # DK day tag on non-Sunday slates
     name = re.sub(r"^NFL\s+", "", name)
     name = re.sub(r",[^\]]*\]", "]", name)  # DK appends e.g. ", $100K Leaderboard Eligible" inside the brackets
     return name.casefold()
