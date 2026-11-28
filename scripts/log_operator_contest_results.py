@@ -33,72 +33,40 @@ from nfl_dfs.storage.contest_results_store import ContestResult, save_contest_re
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 9
+WEEK = 12
 
 # (display_name, position_label, team) -- position_label is the DK roster-slot label (FLEX for
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    "L1": [
-        ("Malik Willis", "QB", "MIA"),
+    # Week 12 Thanksgiving 3-game slate (DK draft group 156932: CHI@DET, PHI@DAL, KC@BUF). Labelled TG-L1/TG-L2 so
+    # they do not collide with the week-12 Sunday main-slate L1/L2/L3 rows (the store keys on season/week/agent/strategy).
+    "TG-L1": [
+        ("Caleb Williams", "QB", "CHI"),
         ("Jahmyr Gibbs", "RB", "DET"),
-        ("Kenneth Walker III", "RB", "KC"),
-        ("KC Concepcion Jr.", "WR", "CLE"),
-        ("Omar Cooper Jr.", "WR", "NYJ"),
-        ("DeMario Douglas", "WR", "NE"),
-        ("Greg Dulcich", "TE", "MIA"),
-        ("George Kittle", "FLEX", "SF"),
-        ("Eagles", "DST", "PHI"),
-    ],
-    "L2": [
-        ("Drew Lock", "QB", "SEA"),
-        ("Jonah Coleman", "RB", "DEN"),
-        ("Javonte Williams", "RB", "DAL"),
-        ("Malik Nabers", "WR", "NYG"),
-        ("Jaxon Smith-Njigba", "WR", "SEA"),
+        ("Emmett Johnson", "RB", "KC"),
+        ("Rome Odunze", "WR", "CHI"),
+        ("George Pickens", "WR", "DAL"),
         ("Jameson Williams", "WR", "DET"),
-        ("Greg Dulcich", "TE", "MIA"),
-        ("Devin Singletary", "FLEX", "NYG"),
-        ("Broncos", "DST", "DEN"),
+        ("Colston Loveland", "TE", "CHI"),
+        ("Zavion Thomas", "FLEX", "CHI"),
+        ("Chiefs", "DST", "KC"),
     ],
-    "L3": [
-        ("Brock Purdy", "QB", "SF"),
-        ("Christian McCaffrey", "RB", "SF"),
-        ("Devin Singletary", "RB", "NYG"),
-        ("KC Concepcion Jr.", "WR", "CLE"),
-        ("Keenan Allen", "WR", "IND"),
-        ("Makai Lemon", "WR", "PHI"),
-        ("Brock Bowers", "TE", "LV"),
-        ("George Kittle", "FLEX", "SF"),
-        ("Packers", "DST", "GB"),
+    "TG-L2": [
+        ("Joe Milton III", "QB", "PHI"),
+        ("Saquon Barkley", "RB", "PHI"),
+        ("Emmett Johnson", "RB", "KC"),
+        ("George Pickens", "WR", "DAL"),
+        ("DeVonta Smith", "WR", "PHI"),
+        ("Amon-Ra St. Brown", "WR", "DET"),
+        ("Colston Loveland", "TE", "CHI"),
+        ("Travis Kelce", "FLEX", "KC"),
+        ("Chiefs", "DST", "KC"),
     ],
 }
 
-# Transcribed from DK's entry-history export, 2026-11-20 (week 9, main slate 11/8 only).
-# (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings)
-CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
-    ('L2', '$6K Pylon [Single Entry]', 2378, 618, 6000.0, 1940, 99.5, 0.0),
-    ('L3', '$50K Fair Catch [Single Entry]', 4901, 1046, 50000.0, 805, 140.48, 25.0),
-    ('L2', '$150K mini-MAX [150 Entry Max]', 356718, 75700, 150000.0, 293709, 99.5, 0.0),
-    ('L1', '$150K mini-MAX [150 Entry Max]', 356718, 75700, 150000.0, 121598, 130.52, 0.0),
-    ('L3', '$150K mini-MAX [150 Entry Max]', 356718, 75700, 150000.0, 69641, 140.48, 1.0),
-    ('L1', '$80K Huddle [$10K to 1st, Single Entry]', 19024, 4826, 80000.0, 5657, 130.52, 0.0),
-    ('L1', '$125K Fair Catch [Single Entry]', 12254, 2563, 125000.0, 3791, 130.52, 0.0),
-    ('L1', '$25K Pylon [Single Entry]', 9908, 2576, 25000.0, 3033, 130.52, 0.0),
-    ('L2', '$75K Fair Catch [Single Entry]', 7352, 1524, 75000.0, 5938, 99.5, 0.0),
-    ('L2', '$500K Flea Flicker [$100K to 1st]', 118906, 25250, 500000.0, 97110, 99.5, 0.0),
-    ('L1', '$500K Flea Flicker [$100K to 1st]', 118906, 25250, 500000.0, 38933, 130.52, 0.0),
-    ('L3', '$500K Flea Flicker [$100K to 1st]', 118906, 25250, 500000.0, 22261, 140.48, 8.0),
-    ('L2', '$2.5M Fantasy Football Millionaire [$1M to 1st]', 147058, 30413, 2500000.0, 116809, 99.5, 0.0),
-    ('L1', '$2.5M Fantasy Football Millionaire [$1M to 1st]', 147058, 30413, 2500000.0, 44235, 130.52, 0.0),
-    ('L3', '$2.5M Fantasy Football Millionaire [$1M to 1st]', 147058, 30413, 2500000.0, 24953, 140.48, 30.0),
-    ('L2', '$100K First Down [20 Entry Max]', 118906, 32096, 100000.0, 94516, 99.5, 0.0),
-    ('L1', '$100K First Down [20 Entry Max]', 118906, 32096, 100000.0, 37436, 130.52, 0.0),
-    ('L3', '$100K First Down [20 Entry Max]', 118906, 32096, 100000.0, 21029, 140.48, 1.5),
-    ('L2', '$500K Play-Action [20 Entry Max]', 198176, 48591, 500000.0, 155511, 99.5, 0.0),
-    ('L1', '$500K Play-Action [20 Entry Max]', 198176, 48591, 500000.0, 59399, 130.52, 0.0),
-    ('L3', '$500K Play-Action [20 Entry Max]', 198176, 48591, 500000.0, 33318, 140.48, 5.0),
-]
+# No contest results yet -- rosters only (forward-log now, results join later from a DK entry-history export).
+CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = []
 
 
 def _build_agent_result_row(strategy_name: str, roster: list[tuple[str, str, str]], pool_by_key: dict) -> AgentResultRow:
