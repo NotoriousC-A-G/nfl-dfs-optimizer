@@ -33,71 +33,45 @@ from nfl_dfs.storage.contest_results_store import ContestResult, save_contest_re
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 11
+WEEK = 12
 
 # (display_name, position_label, team) -- position_label is the DK roster-slot label (FLEX for
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    # Week 11 Sunday main (DK draft group 156561, 10 games). Final entered rosters; L1 flex is the late-lock Likely.
-    "L1": [
+    # Week 12 Thanksgiving (Thu) slate, entered rosters (already logged in agent_results.csv via PR 106).
+    "TG-L1": [
         ("Caleb Williams", "QB", "CHI"),
-        ("Omarion Hampton", "RB", "LAC"),
+        ("Jahmyr Gibbs", "RB", "DET"),
         ("Emmett Johnson", "RB", "KC"),
+        ("Rome Odunze", "WR", "CHI"),
         ("George Pickens", "WR", "DAL"),
-        ("Luther Burden III", "WR", "CHI"),
-        ("Jordyn Tyson", "WR", "NO"),
+        ("Jameson Williams", "WR", "DET"),
         ("Colston Loveland", "TE", "CHI"),
-        ("Isaiah Likely", "FLEX", "NYG"),
-        ("Steelers", "DST", "PIT"),
+        ("Zavion Thomas", "FLEX", "CHI"),
+        ("Chiefs", "DST", "KC"),
     ],
-    "L2": [
-        ("Bo Nix", "QB", "DEN"),
-        ("James Cook III", "RB", "BUF"),
+    "TG-L2": [
+        ("Joe Milton III", "QB", "PHI"),
+        ("Saquon Barkley", "RB", "PHI"),
         ("Emmett Johnson", "RB", "KC"),
-        ("Parker Washington", "WR", "JAX"),
-        ("Courtland Sutton", "WR", "DEN"),
         ("George Pickens", "WR", "DAL"),
-        ("Mark Andrews", "TE", "BAL"),
-        ("Jonah Coleman", "FLEX", "DEN"),
-        ("Buccaneers", "DST", "TB"),
-    ],
-    "L3": [
-        ("Patrick Mahomes", "QB", "KC"),
-        ("Tony Pollard", "RB", "TEN"),
-        ("Emmett Johnson", "RB", "KC"),
-        ("CeeDee Lamb", "WR", "DAL"),
-        ("Rashee Rice", "WR", "KC"),
-        ("Elic Ayomanor", "WR", "TEN"),
-        ("Dawson Knox", "TE", "BUF"),
-        ("D'Andre Swift", "FLEX", "CHI"),
-        ("Eagles", "DST", "PHI"),
+        ("DeVonta Smith", "WR", "PHI"),
+        ("Amon-Ra St. Brown", "WR", "DET"),
+        ("Colston Loveland", "TE", "CHI"),
+        ("Travis Kelce", "FLEX", "KC"),
+        ("Chiefs", "DST", "KC"),
     ],
 }
 
 # (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), transcribed from DK
 # GameCenter screenshots. Nothing cashed. entry_fee left blank -> backfill_contest_entry_fees.py once the export exists.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
-    ("L3", "$5K Huddle [Single Entry]", 1189, 262, 5000.0, 560, 143.46, 0.0),
-    ("L2", "$5K Huddle [Single Entry]", 1189, 262, 5000.0, 497, 146.40, 0.0),
-    ("L3", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 2255, 143.46, 0.0),
-    ("L1", "$125K Fair Catch [Single Entry]", 12254, 2563, 125000.0, 11148, 107.44, 0.0),
-    ("L2", "$10K Pylon [Single Entry]", 3963, 1018, 10000.0, 1637, 146.40, 0.0),
-    ("L1", "$70K Huddle [Single Entry]", 16646, 4000, 70000.0, 14907, 107.44, 0.0),
-    ("L2", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 2014, 146.40, 0.0),
-    ("L1", "$10K Daily Dollar [Single Entry]", 11890, 3080, 10000.0, 10504, 107.44, 0.0),
-    ("L3", "$2K T-Mobile Lightening Drive Football Takeover", 46628, 250, 2000.0, 14844, 143.46, 0.0),
-    ("L1", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 172783, 107.44, 0.0),
-    ("L2", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 65592, 146.40, 0.0),
-    ("L3", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 73842, 143.46, 0.0),
-    ("L2", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 40771, 146.40, 0.0),
-    ("L3", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 45737, 143.46, 0.0),
-    ("L1", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 104301, 107.44, 0.0),
-    ("L1", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 132029, 107.44, 0.0),
-    ("L2", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 52838, 146.40, 0.0),
-    ("L3", "$2.5M Fantasy Football Millionaire [$1M to 1st]", 147058, 30413, 2500000.0, 59213, 143.46, 0.0),
-    ("L2", "$5K Draft Time Matchups presented by Miller Lite", 55584, 1890, 5000.0, 12421, 146.40, 0.0),
-    ("L1", "$25K Pylon [Single Entry]", 9908, 2576, 25000.0, 8926, 107.44, 0.0),
+    ("TG-L1", "$200K Mini Wishbone [20 Entry Max]", 79270, 19175, 200000.0, 26574, 162.00, 0.0),
+    ("TG-L2", "$200K Mini Wishbone [20 Entry Max]", 79270, 19175, 200000.0, 29535, 158.94, 0.0),
+    ("TG-L1", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 185116, 162.00, 0.0),
+    ("TG-L2", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 206069, 158.94, 0.0),
+    ("TG-L1", "$150K Fair Catch [Single Entry]", 14705, 2956, 150000.0, 4536, 162.00, 0.0),
 ]
 
 
