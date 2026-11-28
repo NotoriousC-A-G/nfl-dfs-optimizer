@@ -87,6 +87,12 @@ CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L2", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 2014, 146.40, 0.0),
     ("L1", "$10K Daily Dollar [Single Entry]", 11890, 3080, 10000.0, 10504, 107.44, 0.0),
     ("L3", "$2K T-Mobile Lightening Drive Football Takeover", 46628, 250, 2000.0, 14844, 143.46, 0.0),
+    ("L1", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 172783, 107.44, 0.0),
+    ("L2", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 65592, 146.40, 0.0),
+    ("L3", "$500K Play-Action [20 Entry Max]", 198176, 48591, 500000.0, 73842, 143.46, 0.0),
+    ("L2", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 40771, 146.40, 0.0),
+    ("L3", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 45737, 143.46, 0.0),
+    ("L1", "$100K First Down [20 Entry Max]", 118906, 32096, 100000.0, 104301, 107.44, 0.0),
 ]
 
 
