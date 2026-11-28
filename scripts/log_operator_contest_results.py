@@ -33,40 +33,56 @@ from nfl_dfs.storage.contest_results_store import ContestResult, save_contest_re
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 12
+WEEK = 11
 
 # (display_name, position_label, team) -- position_label is the DK roster-slot label (FLEX for
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    # Week 12 Thanksgiving 3-game slate (DK draft group 156932: CHI@DET, PHI@DAL, KC@BUF). Labelled TG-L1/TG-L2 so
-    # they do not collide with the week-12 Sunday main-slate L1/L2/L3 rows (the store keys on season/week/agent/strategy).
-    "TG-L1": [
+    # Week 11 Sunday main (DK draft group 156561, 10 games). Final entered rosters; L1 flex is the late-lock Likely.
+    "L1": [
         ("Caleb Williams", "QB", "CHI"),
-        ("Jahmyr Gibbs", "RB", "DET"),
+        ("Omarion Hampton", "RB", "LAC"),
         ("Emmett Johnson", "RB", "KC"),
-        ("Rome Odunze", "WR", "CHI"),
         ("George Pickens", "WR", "DAL"),
-        ("Jameson Williams", "WR", "DET"),
+        ("Luther Burden III", "WR", "CHI"),
+        ("Jordyn Tyson", "WR", "NO"),
         ("Colston Loveland", "TE", "CHI"),
-        ("Zavion Thomas", "FLEX", "CHI"),
-        ("Chiefs", "DST", "KC"),
+        ("Isaiah Likely", "FLEX", "NYG"),
+        ("Steelers", "DST", "PIT"),
     ],
-    "TG-L2": [
-        ("Joe Milton III", "QB", "PHI"),
-        ("Saquon Barkley", "RB", "PHI"),
+    "L2": [
+        ("Bo Nix", "QB", "DEN"),
+        ("James Cook III", "RB", "BUF"),
         ("Emmett Johnson", "RB", "KC"),
+        ("Parker Washington", "WR", "JAX"),
+        ("Courtland Sutton", "WR", "DEN"),
         ("George Pickens", "WR", "DAL"),
-        ("DeVonta Smith", "WR", "PHI"),
-        ("Amon-Ra St. Brown", "WR", "DET"),
-        ("Colston Loveland", "TE", "CHI"),
-        ("Travis Kelce", "FLEX", "KC"),
-        ("Chiefs", "DST", "KC"),
+        ("Mark Andrews", "TE", "BAL"),
+        ("Jonah Coleman", "FLEX", "DEN"),
+        ("Buccaneers", "DST", "TB"),
+    ],
+    "L3": [
+        ("Patrick Mahomes", "QB", "KC"),
+        ("Tony Pollard", "RB", "TEN"),
+        ("Emmett Johnson", "RB", "KC"),
+        ("CeeDee Lamb", "WR", "DAL"),
+        ("Rashee Rice", "WR", "KC"),
+        ("Elic Ayomanor", "WR", "TEN"),
+        ("Dawson Knox", "TE", "BUF"),
+        ("D'Andre Swift", "FLEX", "CHI"),
+        ("Eagles", "DST", "PHI"),
     ],
 }
 
-# No contest results yet -- rosters only (forward-log now, results join later from a DK entry-history export).
-CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = []
+# (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), transcribed from DK
+# GameCenter screenshots. Nothing cashed. entry_fee left blank -> backfill_contest_entry_fees.py once the export exists.
+CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
+    ("L3", "$5K Huddle [Single Entry]", 1189, 262, 5000.0, 560, 143.46, 0.0),
+    ("L2", "$5K Huddle [Single Entry]", 1189, 262, 5000.0, 497, 146.40, 0.0),
+    ("L3", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 2255, 143.46, 0.0),
+    ("L1", "$125K Fair Catch [Single Entry]", 12254, 2563, 125000.0, 11148, 107.44, 0.0),
+]
 
 
 def _build_agent_result_row(strategy_name: str, roster: list[tuple[str, str, str]], pool_by_key: dict) -> AgentResultRow:
