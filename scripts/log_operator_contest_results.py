@@ -72,6 +72,11 @@ CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("TG-L1", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 185116, 162.00, 0.0),
     ("TG-L2", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 206069, 158.94, 0.0),
     ("TG-L1", "$150K Fair Catch [Single Entry]", 14705, 2956, 150000.0, 4536, 162.00, 0.0),
+    ("TG-L1", "$50K Huddle [Single Entry]", 11890, 2495, 50000.0, 3668, 162.00, 0.0),
+    ("TG-L1", "$100K Buckle Hat Buck [20 Entry Max]", 111130, 32096, 100000.0, 34731, 162.00, 0.0),
+    ("TG-L2", "$100K Buckle Hat Buck [20 Entry Max]", 111130, 32096, 100000.0, 38528, 158.94, 0.0),
+    ("TG-L2", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 1862, 158.94, 0.0),
+    ("TG-L2", "$25K Huddle [Single Entry]", 5945, 1245, 25000.0, 2117, 158.94, 0.0),
 ]
 
 
