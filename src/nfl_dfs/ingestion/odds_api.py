@@ -242,7 +242,9 @@ def fetch_dk_implied_totals(season: int, *, session=None) -> pd.DataFrame:
     response.raise_for_status()
     games = parse_dk_odds_events(response.json())
 
-    schedule = nfl.import_schedules([season])
+    from nfl_dfs.ingestion.nflverse_schedule import import_schedules
+
+    schedule = import_schedules([season])
     week_map = schedule_week_map(schedule)
 
     long_df = implied_totals_long(games, week_map, season)

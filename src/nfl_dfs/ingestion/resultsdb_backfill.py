@@ -102,9 +102,9 @@ def load_schedule_dates(
     call this with no override so it uses the live nflverse schedule release.
     """
     if schedule_loader is None:
-        import nfl_data_py as nfl
+        from nfl_dfs.ingestion.nflverse_schedule import import_schedules
 
-        schedule_loader = nfl.import_schedules
+        schedule_loader = import_schedules
     schedule = schedule_loader(seasons)
     return enumerate_game_dates(schedule, seasons, game_types)
 
