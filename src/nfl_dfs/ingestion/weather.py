@@ -77,7 +77,7 @@ from nfl_dfs.ingestion.stadiums import get_stadium
 DK_DRAFTABLES_URL = "https://api.draftkings.com/draftgroups/v1/draftgroups/{draft_group_id}/draftables"
 OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast"
 NWS_POINTS_URL = "https://api.weather.gov/points/{lat:.4f},{lon:.4f}"
-NWS_USER_AGENT = "nfl-dfs-optimizer (contact: chris.gasparro@gmail.com)"
+NWS_USER_AGENT = "nfl-dfs-optimizer"  # generic client name: no personal contact is sent to api.weather.gov
 _TIMEOUT = 20.0
 
 # --- Damped effect constants (ADR-0007's 60%-of-cited-magnitude table) ---
