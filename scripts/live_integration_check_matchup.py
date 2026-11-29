@@ -71,7 +71,9 @@ def main() -> None:
         print(f"  {label}: {len(facet.by_player_id)} rows, population={facet.population!r}")
 
     print("\nFetching real nflverse season schedule for opponent pairing...")
-    schedule = nfl.import_schedules([SEASON])
+    from nfl_dfs.ingestion.nflverse_schedule import import_schedules
+
+    schedule = import_schedules([SEASON])
     week_games = schedule[(schedule["week"] == WEEK) & (schedule["game_type"] == "REG")][
         ["home_team", "away_team"]
     ].dropna()

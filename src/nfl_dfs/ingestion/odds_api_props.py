@@ -490,7 +490,9 @@ def fetch_dk_player_props_for_week(
     events_response.raise_for_status()
     all_events = events_response.json()
 
-    schedule = nfl.import_schedules([season])
+    from nfl_dfs.ingestion.nflverse_schedule import import_schedules
+
+    schedule = import_schedules([season])
     from nfl_dfs.ingestion.odds_api import schedule_week_map
 
     week_map = schedule_week_map(schedule)
