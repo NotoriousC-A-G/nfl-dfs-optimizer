@@ -76,7 +76,7 @@ OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
 }
 
 # (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), from DK GameCenter
-# screenshots. One min-cash (L3 First Down $1.50). Scores: L1 112.54, L2 128.80, L3 135.44. entry_fee -> backfill script.
+# screenshots. Two min-cashes (L3 First Down $1.50, L3 Play-Action $5). Scores: L1 112.54, L2 128.80, L3 135.44. entry_fee -> backfill script.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L2", "NFL $5K PYLON [SINGLE ENTRY]", 1981, 500, 5000.0, 652, 128.80, 0.0),
     ("L2", "NFL $6K HUDDLE [SINGLE ENTRY]", 1426, 300, 6000.0, 505, 128.80, 0.0),
@@ -94,6 +94,12 @@ CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L1", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 70869, 112.54, 0.0),
     ("L2", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 38585, 128.80, 0.0),
     ("L3", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 27567, 135.44, 1.5),
+    ("L1", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 140853, 30413, 2500000.0, 84714, 112.54, 0.0),
+    ("L2", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 140853, 30413, 2500000.0, 45985, 128.80, 0.0),
+    ("L3", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 140853, 30413, 2500000.0, 32609, 135.44, 0.0),
+    ("L1", "NFL $500K PLAY-ACTION [20 ENTRY MAX]", 198176, 48591, 500000.0, 115246, 112.54, 0.0),
+    ("L2", "NFL $500K PLAY-ACTION [20 ENTRY MAX]", 198176, 48591, 500000.0, 61467, 128.80, 0.0),
+    ("L3", "NFL $500K PLAY-ACTION [20 ENTRY MAX]", 198176, 48591, 500000.0, 43280, 135.44, 5.0),
 ]
 
 
