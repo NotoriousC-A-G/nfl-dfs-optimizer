@@ -39,44 +39,50 @@ WEEK = 12
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    # Week 12 Thanksgiving (Thu) slate, entered rosters (already logged in agent_results.csv via PR 106).
-    "TG-L1": [
-        ("Caleb Williams", "QB", "CHI"),
-        ("Jahmyr Gibbs", "RB", "DET"),
-        ("Emmett Johnson", "RB", "KC"),
-        ("Rome Odunze", "WR", "CHI"),
-        ("George Pickens", "WR", "DAL"),
-        ("Jameson Williams", "WR", "DET"),
-        ("Colston Loveland", "TE", "CHI"),
-        ("Zavion Thomas", "FLEX", "CHI"),
-        ("Chiefs", "DST", "KC"),
+    # Week 12 main slate (Sun 11/29), final locked rosters.
+    "L1": [
+        ("Joe Burrow", "QB", "CIN"),
+        ("Chase Brown", "RB", "CIN"),
+        ("Jacory Croskey-Merritt", "RB", "WAS"),
+        ("Josh Cameron", "WR", "JAX"),
+        ("Ja'Marr Chase", "WR", "CIN"),
+        ("Chris Olave", "WR", "NO"),
+        ("T.J. Hockenson", "TE", "MIN"),
+        ("Antonio Williams", "FLEX", "WAS"),
+        ("Patriots", "DST", "NE"),
     ],
-    "TG-L2": [
-        ("Joe Milton III", "QB", "PHI"),
-        ("Saquon Barkley", "RB", "PHI"),
-        ("Emmett Johnson", "RB", "KC"),
-        ("George Pickens", "WR", "DAL"),
-        ("DeVonta Smith", "WR", "PHI"),
-        ("Amon-Ra St. Brown", "WR", "DET"),
-        ("Colston Loveland", "TE", "CHI"),
-        ("Travis Kelce", "FLEX", "KC"),
-        ("Chiefs", "DST", "KC"),
+    "L2": [
+        ("Jayden Daniels", "QB", "WAS"),
+        ("Jacory Croskey-Merritt", "RB", "WAS"),
+        ("Christian McCaffrey", "RB", "SF"),
+        ("Nico Collins", "WR", "HOU"),
+        ("Jakobi Meyers", "WR", "JAX"),
+        ("Antonio Williams", "WR", "WAS"),
+        ("Brenton Strange", "TE", "JAX"),
+        ("Trey McBride", "FLEX", "ARI"),
+        ("Vikings", "DST", "MIN"),
+    ],
+    "L3": [
+        ("C.J. Stroud", "QB", "HOU"),
+        ("Breece Hall", "RB", "NYJ"),
+        ("Bijan Robinson", "RB", "ATL"),
+        ("Justin Jefferson", "WR", "MIN"),
+        ("Nico Collins", "WR", "HOU"),
+        ("Josh Cameron", "WR", "JAX"),
+        ("Mason Taylor", "TE", "NYJ"),
+        ("Omarion Hampton", "FLEX", "LAC"),
+        ("Chargers", "DST", "LAC"),
     ],
 }
 
-# (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), transcribed from DK
-# GameCenter screenshots. Nothing cashed. entry_fee left blank -> backfill_contest_entry_fees.py once the export exists.
+# (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), from DK GameCenter
+# screenshots. Nothing cashed. Scores: L1 112.54, L2 128.80, L3 135.44. entry_fee -> backfill script.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
-    ("TG-L1", "$200K Mini Wishbone [20 Entry Max]", 79270, 19175, 200000.0, 26574, 162.00, 0.0),
-    ("TG-L2", "$200K Mini Wishbone [20 Entry Max]", 79270, 19175, 200000.0, 29535, 158.94, 0.0),
-    ("TG-L1", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 185116, 162.00, 0.0),
-    ("TG-L2", "$2.5M Thanksgiving Millionaire [$1M to 1st]", 594530, 123800, 2500000.0, 206069, 158.94, 0.0),
-    ("TG-L1", "$150K Fair Catch [Single Entry]", 14705, 2956, 150000.0, 4536, 162.00, 0.0),
-    ("TG-L1", "$50K Huddle [Single Entry]", 11890, 2495, 50000.0, 3668, 162.00, 0.0),
-    ("TG-L1", "$100K Buckle Hat Buck [20 Entry Max]", 111130, 32096, 100000.0, 34731, 162.00, 0.0),
-    ("TG-L2", "$100K Buckle Hat Buck [20 Entry Max]", 111130, 32096, 100000.0, 38528, 158.94, 0.0),
-    ("TG-L2", "$50K Fair Catch [Single Entry]", 4901, 1046, 50000.0, 1862, 158.94, 0.0),
-    ("TG-L2", "$25K Huddle [Single Entry]", 5945, 1245, 25000.0, 2117, 158.94, 0.0),
+    ("L2", "NFL $5K PYLON [SINGLE ENTRY]", 1981, 500, 5000.0, 652, 128.80, 0.0),
+    ("L2", "NFL $6K HUDDLE [SINGLE ENTRY]", 1426, 300, 6000.0, 505, 128.80, 0.0),
+    ("L1", "$500K NFL POCKET CUP QUALIFIER #326", 129601, 950, 1200.0, 80637, 112.54, 0.0),
+    ("L2", "$500K NFL POCKET CUP QUALIFIER #326", 129601, 950, 1200.0, 45543, 128.80, 0.0),
+    ("L3", "$500K NFL POCKET CUP QUALIFIER #326", 129601, 950, 1200.0, 32987, 135.44, 0.0),
 ]
 
 
