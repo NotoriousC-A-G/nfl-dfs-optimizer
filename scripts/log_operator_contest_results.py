@@ -76,7 +76,7 @@ OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
 }
 
 # (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), from DK GameCenter
-# screenshots. Nothing cashed. Scores: L1 112.54, L2 128.80, L3 135.44. entry_fee -> backfill script.
+# screenshots. One min-cash (L3 First Down $1.50). Scores: L1 112.54, L2 128.80, L3 135.44. entry_fee -> backfill script.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L2", "NFL $5K PYLON [SINGLE ENTRY]", 1981, 500, 5000.0, 652, 128.80, 0.0),
     ("L2", "NFL $6K HUDDLE [SINGLE ENTRY]", 1426, 300, 6000.0, 505, 128.80, 0.0),
@@ -88,6 +88,12 @@ CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
     ("L2", "NFL $50K FAIR CATCH [SINGLE ENTRY]", 4901, 1046, 50000.0, 1651, 128.80, 0.0),
     ("L1", "NFL $60K HUDDLE [SINGLE ENTRY]", 14268, 2870, 60000.0, 8438, 112.54, 0.0),
     ("L1", "NFL $25K PYLON [SINGLE ENTRY]", 9908, 2576, 25000.0, 5981, 112.54, 0.0),
+    ("L1", "NFL $500K FLEA FLICKER [$100K TO 1ST]", 118906, 25250, 500000.0, 73376, 112.54, 0.0),
+    ("L2", "NFL $500K FLEA FLICKER [$100K TO 1ST]", 118906, 25250, 500000.0, 40804, 128.80, 0.0),
+    ("L3", "NFL $500K FLEA FLICKER [$100K TO 1ST]", 118906, 25250, 500000.0, 29172, 135.44, 0.0),
+    ("L1", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 70869, 112.54, 0.0),
+    ("L2", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 38585, 128.80, 0.0),
+    ("L3", "NFL $100K FIRST DOWN [20 ENTRY MAX]", 118906, 32096, 100000.0, 27567, 135.44, 1.5),
 ]
 
 
