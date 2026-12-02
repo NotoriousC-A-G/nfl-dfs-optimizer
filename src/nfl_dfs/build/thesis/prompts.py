@@ -174,8 +174,9 @@ RULES (each is machine-checked; a violation sends your answer back for one retry
 12. WEATHER (outdoor games): the packet gives the readings and `expected_proe_shift`, the historical shift in the game's pass rate over
    expected (2018-2026, 1,530 outdoor games): about -0.15 points per mph of wind above 5 and about -3.2 points for rain/snow at any
    intensity (game-level sd is 6). That is a modest typical effect, not a cliff -- there is no wind threshold in the data, the
-   extreme-wind tail (26+ mph, n=5) was far larger, and outcome data has no rain intensity, so `precipitation_band` (light/moderate/heavy)
-   is information for you to weigh, not a measured multiplier. Fold the shift into the branches' pass/run split and say how much of
+   extreme-wind tail (26+ mph, n=5) was far larger. Outcome data has no rain intensity, so the precipitation term is scaled by
+   the forecast `precipitation_band` (light ~0.7x, moderate 1.0x, heavy ~1.5x for rain; an ASSUMPTION from ADR-0015's completion-drop
+   figures, not measured) -- `expected_proe_shift` already includes it, and you may argue for a different weight with a reason. Fold the shift into the branches' pass/run split and say how much of
    the expected volume change you attribute to weather versus lead, pace and personnel; do not let a pass-heavy-over-expected rating
    measured in normal weather ride unchanged. If the packet says weather is NOT AVAILABLE for an outdoor game, state that as a data gap
    and put the unknown in would_change_mind -- never read a missing reading as good weather. Indoor games (`is_indoor` true) ignore this.

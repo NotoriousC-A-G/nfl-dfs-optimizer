@@ -30,9 +30,18 @@ def test_expected_shift_follows_the_fit_and_severity_is_graded_not_a_wind_cliff(
     assert abs(expected_proe_shift(_reading(wind_mph=21.0, has_precipitation=True)) - (-5.6)) < 0.05
 
 
-def test_precipitation_band_counts_as_wet_and_dry_band_overrides_a_stray_flag():
-    assert severity(_reading(wind_mph=2.0, has_precipitation=None, precipitation_band="heavy_rain")) == "notable"
-    assert expected_proe_shift(_reading(wind_mph=2.0, has_precipitation=None, precipitation_band="light_rain")) == -3.19
+def test_intensity_scales_only_the_precipitation_term_and_is_capped():
+    light = expected_proe_shift(_reading(wind_mph=2.0, precipitation_band="light_rain"))
+    mod = expected_proe_shift(_reading(wind_mph=2.0, precipitation_band="moderate_rain"))
+    heavy = expected_proe_shift(_reading(wind_mph=2.0, precipitation_band="heavy_rain"))
+    assert abs(mod - (-3.19)) < 0.01 and abs(light - (-3.19 * 1.4 / 2.0)) < 0.01 and abs(heavy - (-3.19 * 1.5)) < 0.01
+    assert light > mod > heavy  # heavier rain, bigger shift
+    assert expected_proe_shift(_reading(wind_mph=2.0, has_precipitation=True, precipitation_band=None)) == -3.19  # unknown intensity = historical average
+    assert expected_proe_shift(_reading(wind_mph=2.0, precipitation_band="heavy_snow")) == -6.0  # capped
+    assert severity(_reading(wind_mph=2.0, precipitation_band="light_rain")) == "notable"
+    assert severity(_reading(wind_mph=2.0, precipitation_band="heavy_rain")) == "severe"  # -4.78 on its own
+    d = weather_packet_dict(_reading(wind_mph=2.0, precipitation_band="heavy_rain"))
+    assert d["precip_intensity_scale"] == 1.5 and weather_packet_dict(_reading(wind_mph=2.0, has_precipitation=False, precipitation_band="none"))["precip_intensity_scale"] is None
 
 
 def test_packet_dict_is_primitives_and_keeps_unavailable_legs_as_none():

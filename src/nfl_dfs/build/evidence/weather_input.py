@@ -14,8 +14,12 @@ What the history says (1,530 outdoor games with a pass-rate-over-expected readin
     11-15 -0.5, 16-20 -1.8, 21-25 -2.8 (n=10), 26+ -12 (n=5). The straight line understates the extreme tail.
   * The historical weather text records rain/snow but NOT intensity, so "heavy" vs "light" cannot be measured from outcomes
     (the 19 "light rain" games actually ran 7 points under the line, vs 4 for plain "rain" -- noise at that size). Intensity
-    does come through on the forecast side as `precipitation_band` (ADR-0015 rate bands), so it is passed to the analyst as
-    information, with no outcome-backed multiplier attached.
+    does come through on the forecast side as `precipitation_band` (ADR-0015 rate bands). The precipitation term is therefore
+    SCALED by the band's ADR-0015 completion-drop magnitude relative to a moderate-rain reference (light 0.7x, moderate 1.0x,
+    heavy 1.5x for rain; snow likewise, capped). That scaling is an ASSUMPTION -- the ADR's magnitudes are partly cited and
+    partly extrapolated, and the reference band (that an average historical rain game was "moderate") is a guess -- not
+    an outcome-backed estimate. It exists because intensity plainly matters and ignoring it is also a choice; revisit it
+    when forecast intensity has been logged against results (or backfilled from the Open-Meteo archive).
   * Typical effects are modest (a rain game is ~0.5 sd of game PROE); only the combinations and the extreme-wind tail are big.
     Weather is one input alongside lead, pace and personnel -- week 12 NO@CIN (rain, 52F, SE wind 21 mph; 28 points on a 47.5
     line; CIN 21 pass attempts vs ~40 expected) had all of them at once.
@@ -39,13 +43,29 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 from nfl_dfs.ingestion.stadiums import get_stadium
-from nfl_dfs.ingestion.weather import WeatherReading, fetch_weather_reading
+from nfl_dfs.ingestion.weather import (
+    RAIN_HEAVY_PP_DROP,
+    RAIN_LIGHT_PP_DROP,
+    RAIN_MODERATE_PP_DROP,
+    SNOW_HEAVY_PP_DROP,
+    SNOW_LIGHT_PP_DROP,
+    SNOW_MODERATE_PP_DROP,
+    WeatherReading,
+    fetch_weather_reading,
+)
 from nfl_dfs.normalization.team_aliases import normalize_team
 
 # Fit on 1,530 outdoor games, 2018-2026: PROE ~ b_wind * max(wind - 5, 0) + b_precip * [rain/snow]. se: wind 0.037, precip 0.59.
 PROE_PER_MPH_ABOVE_5 = -0.151
 PROE_PRECIP = -3.186
 WIND_TAIL_MPH = 25.0  # 5 games at 26+ mph averaged -12 PROE, far past the line: flagged severe regardless of the fit
+# Intensity scaling of the precipitation term (ASSUMPTION, see module docstring): band pp-drop / moderate-rain pp-drop.
+PRECIP_BAND_PP = {
+    "light_rain": RAIN_LIGHT_PP_DROP, "moderate_rain": RAIN_MODERATE_PP_DROP, "heavy_rain": RAIN_HEAVY_PP_DROP,
+    "light_snow": SNOW_LIGHT_PP_DROP, "moderate_snow": SNOW_MODERATE_PP_DROP, "heavy_snow": SNOW_HEAVY_PP_DROP,
+}
+PRECIP_REFERENCE_PP = RAIN_MODERATE_PP_DROP
+PRECIP_SHIFT_FLOOR = -6.0  # heavy snow would otherwise scale to ~-11.5 on an extrapolated ADR figure; cap the assumption
 NOTABLE_AT = -1.5  # expected PROE shift (points)
 SEVERE_AT = -4.0
 _ET = ZoneInfo("America/New_York")
@@ -57,12 +77,20 @@ def _is_wet(reading: WeatherReading) -> bool:
     return bool(reading.has_precipitation) or bool(reading.nws_storm_flag)
 
 
+def precip_intensity_scale(reading: WeatherReading) -> float:
+    """1.0 when wet but intensity unknown (the historical average); otherwise band pp-drop / moderate-rain reference."""
+    pp = PRECIP_BAND_PP.get(reading.precipitation_band or "")
+    return 1.0 if pp is None else pp / PRECIP_REFERENCE_PP
+
+
 def expected_proe_shift(reading: WeatherReading) -> float:
-    """Expected change in game pass-rate-over-expected (points) from this weather, from the historical fit. 0 indoors."""
+    """Expected change in game pass-rate-over-expected (points) from this weather: the historical wind/precip fit, with the
+    precipitation term scaled by forecast intensity (an assumption -- see module docstring). 0 indoors."""
     if reading.is_indoor:
         return 0.0
     wind = reading.wind_mph or 0.0
-    return round(PROE_PER_MPH_ABOVE_5 * max(wind - 5.0, 0.0) + (PROE_PRECIP if _is_wet(reading) else 0.0), 2)
+    precip = max(PROE_PRECIP * precip_intensity_scale(reading), PRECIP_SHIFT_FLOOR) if _is_wet(reading) else 0.0
+    return round(PROE_PER_MPH_ABOVE_5 * max(wind - 5.0, 0.0) + precip, 2)
 
 
 def severity(reading: WeatherReading) -> str:
@@ -84,6 +112,7 @@ def weather_packet_dict(reading: WeatherReading) -> dict[str, Any]:
         "is_indoor": reading.is_indoor,
         "severity": severity(reading),
         "expected_proe_shift": expected_proe_shift(reading),
+        "precip_intensity_scale": precip_intensity_scale(reading) if _is_wet(reading) else None,
         "temperature_f": reading.temperature_f,
         "wind_mph": reading.wind_mph,
         "has_precipitation": reading.has_precipitation,
