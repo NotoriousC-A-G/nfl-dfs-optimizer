@@ -21,7 +21,7 @@ from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 from nfl_dfs.tracking.rygl_ledger import LedgerCall, derive_analyst_calls, pick_final_artifact, save_calls
 
 SEASON = 2026
-WEEK = 12
+WEEK = 13
 
 # (name, team, color, one-line thesis) -- Chris's own calls, matched to the snapshot pool by (name, team).
 # color is "green" | "red" | "yellow". Leave empty if you made no hand calls this week.
