@@ -186,9 +186,14 @@ def fetch_weather_for_slate(
     return out
 
 
-def fetch_weather_for_snapshot(snapshot: dict, *, season: int, week: int, fetch=fetch_weather_reading, emit=print) -> dict[str, dict[str, Any]]:
+def fetch_weather_for_snapshot(
+    snapshot: dict, *, season: int, week: int, fetch=fetch_weather_reading, emit=print, log_source: str | None = None
+) -> dict[str, dict[str, Any]]:
     """The one call the build scripts make: derives the slate's games from the snapshot and the kickoffs from the
-    nflverse schedule, and returns the `weather_by_home_team` argument for `build_evidence_packets`."""
+    nflverse schedule, and returns the `weather_by_home_team` argument for `build_evidence_packets`.
+
+    With `log_source` set (the calling script's name) every reading is also appended to the weather log
+    (`tracking/weather_log.py`) so the forecast we had is kept and can be checked against what happened."""
     from nfl_dfs.ingestion.nflverse_schedule import import_schedules
 
     games = games_from_pool(snapshot["player_pool"])
@@ -197,4 +202,28 @@ def fetch_weather_for_snapshot(snapshot: dict, *, season: int, week: int, fetch=
     except Exception as exc:  # noqa: BLE001
         emit(f"WARNING: could not load the schedule for kickoff times ({exc}); no weather will be fetched")
         kickoffs = {}
-    return fetch_weather_for_slate(games, kickoffs, fetch=fetch, emit=emit)
+    weather = fetch_weather_for_slate(games, kickoffs, fetch=fetch, emit=emit)
+    if log_source:
+        log_slate_weather(weather, games, kickoffs, season=season, week=week, source=log_source, emit=emit)
+    return weather
+
+
+def log_slate_weather(
+    weather_by_home: dict[str, dict[str, Any]], games: list[tuple[str, str]], kickoffs: dict[tuple[str, str], str], *,
+    season: int, week: int, source: str, emit=print, path=None,
+) -> int:
+    """Append one weather-log row per game that has a reading. Never raises: logging must not break a build."""
+    from nfl_dfs.tracking.weather_log import append_rows, row_from_packet_weather
+
+    now = datetime.now(timezone.utc)
+    rows = [
+        row_from_packet_weather(season, week, home, away, kickoffs[(home, away)], weather_by_home[home], source=source, now=now)
+        for home, away in games if home in weather_by_home and (home, away) in kickoffs
+    ]
+    try:
+        n = append_rows(rows, path=path)
+        emit(f"Weather log: {n} row(s) appended ({source}).")
+        return n
+    except Exception as exc:  # noqa: BLE001
+        emit(f"WARNING: could not append to the weather log ({exc}); the forecast for this run was NOT kept")
+        return 0

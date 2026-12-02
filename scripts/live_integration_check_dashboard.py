@@ -905,6 +905,15 @@ def main() -> None:
             weather_reason_by_home_team[game.home_team] = f"weather fetch failed: {exc}"
             print(f"  {game.home_team}: weather fetch FAILED ({exc})")
     print(f"  {len(weather_by_home_team)}/{len(dk_slate.games)} game(s) with a weather reading.")
+    # Keep the forecast we had: this page is overwritten each week, and the postmortem scores the weather model against it.
+    from nfl_dfs.build.evidence.weather_input import log_slate_weather, weather_packet_dict
+
+    log_slate_weather(
+        {home: weather_packet_dict(reading) for home, reading in weather_by_home_team.items()},
+        [(g.home_team, g.away_team) for g in dk_slate.games],
+        {(g.home_team, g.away_team): g.start_time_utc for g in dk_slate.games},
+        season=SEASON, week=WEEK, source="dashboard",
+    )
 
     def _ges_with_real_weather(team: str, weather_reading: WeatherReading | None) -> GameEnvironmentScore | None:
         rows = pace_proe_df[pace_proe_df["team"] == team]
