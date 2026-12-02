@@ -16,7 +16,7 @@ from nfl_dfs.build.evidence.anchors import base_rate, lead_anchor
 from nfl_dfs.build.evidence.contracts import EvidencePacket, packet_keys
 from nfl_dfs.build.thesis.contracts import MULTIPLIER_BINS, PHASES, PROXY_METRICS
 
-PROMPT_VERSION = "analyst-v6"
+PROMPT_VERSION = "analyst-v7"
 
 DISTRIBUTION_METRICS = (
     "sack_rate", "qb_hit_rate", "explosive_pass_rate", "pass_epa", "rush_epa", "pass_rate_over_expected",
@@ -100,7 +100,7 @@ def render_packet(packet: EvidencePacket) -> str:
         out += [f"- vacated.{v.team}: {v.name} ({v.status}) leaves {v.carry_share:.1%} of carries and {v.target_share:.1%} of targets" for v in packet.vacated]
     out += ["", "## Availability"]
     out += [f"- {a.name} ({a.team}): {a.decision} -- {a.basis} [{a.source}, as of {a.as_of or 'unknown'}]" for a in packet.availability] or ["- none listed"]
-    out += ["", f"## Weather: {packet.weather or 'no reading'}"]
+    out += ["", f"## Weather: {packet.weather or 'NOT AVAILABLE for this game -- do not assume neutral'}"]
     return "\n".join(out)
 
 
@@ -171,6 +171,12 @@ RULES (each is machine-checked; a violation sends your answer back for one retry
    the branch it points toward (`leans_branch`, a non-residual branch id, or null) and what you would watch for (`watch`). `evidence_keys`
    must be citeable packet keys. The pivotal questions above are only the MEASURABLE form of these battles (so the call can be graded and the
    game's branches get probabilities); the battles are where your football judgment goes. Do not restate a statistic as a battle.
+12. WEATHER (outdoor games): rain/snow or wind >= 15 mph is a first-order driver of the script, not a footnote. This season those games
+   (n=19) landed ~3 points UNDER the total and ~4 points less pass-heavy than expected (week 12 NO@CIN: rain, 52F, 21 mph wind, 28 points on a
+   47.5 line, the favorite threw 21 times). When the packet's weather shows `severity` notable or severe, cut quarterback and pass-catcher
+   volume and lift run share and defense/special-teams scoring in the branches, and say so; a pass-heavy-over-expected rating measured in
+   normal weather does not carry over. If the packet says weather is NOT AVAILABLE for an outdoor game, say that in a data-gap claim and put
+   the unknown in would_change_mind -- never read a missing weather reading as good weather. Indoor games (`is_indoor` true) ignore this rule.
 
 OUTPUT: a single JSON object, no markdown fences, no commentary, exactly this shape:
 {{
