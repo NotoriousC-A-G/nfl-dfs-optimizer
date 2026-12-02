@@ -36,7 +36,7 @@ import warnings
 import nfl_data_py as nfl
 
 from nfl_dfs.ingestion.offense_actual_scoring import fetch_weekly_player_stats
-from nfl_dfs.storage.agent_results_store import save_agent_results
+from nfl_dfs.storage.agent_results_store import read_agent_results, save_agent_results
 from nfl_dfs.storage.build_artifact_store import load_latest_build_artifact
 from nfl_dfs.storage.contest_results_store import read_contest_results
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
@@ -47,6 +47,8 @@ from nfl_dfs.tracking.postmortem.redesign_outcomes import score_redesign_lineups
 from nfl_dfs.tracking.postmortem.replay import run_postmortem
 from nfl_dfs.tracking.postmortem_renderer import render_postmortem_html
 from nfl_dfs.tracking.season_record import compute_season_records
+from nfl_dfs.build.evidence.metrics import team_game_metrics
+from nfl_dfs.tracking.learning import assemble as assemble_learning, read_adjustments
 
 SEASON = 2026
 WEEK = 12
@@ -109,8 +111,19 @@ def main() -> None:
     else:
         print("No redesign build artifact for this week -- skipping the redesign section.")
 
+    # The learning loop: every pre-game read this season graded against play-by-play and settled points, plus the log of
+    # adjustments we made because of what earlier postmortems showed (data/agent-performance/adjustments_log.csv).
+    learning = assemble_learning(SEASON, weekly=weekly, pbp=pbp, team_game_table=team_game_metrics(pbp))
+    lineup_avgs: dict[int, float] = {}
+    agent_rows = [r for r in read_agent_results() if r.season == SEASON and r.agent_id == "operator" and r.total_dk_score is not None and not str(r.strategy_name).startswith("TG")]
+    for wk in sorted({r.week for r in agent_rows}):
+        scores = [r.total_dk_score for r in agent_rows if r.week == wk]
+        lineup_avgs[wk] = sum(scores) / len(scores)
+    print(f"Learning loop: {len(learning.scored_calls)} scored calls, {sum(len(v) for v in learning.reads_by_week.values())} game reads over weeks {sorted(learning.reads_by_week)}.")
+
     html_out = render_postmortem_html(
-        report, contest_results=contest_results, season_records=season_records, redesign_outcomes=redesign_outcomes
+        report, contest_results=contest_results, season_records=season_records, redesign_outcomes=redesign_outcomes,
+        learning=learning, adjustments=tuple(read_adjustments()), lineup_avgs=lineup_avgs,
     )
     with open(OUTPUT_PATH, "w") as f:
         f.write(html_out)

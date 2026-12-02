@@ -167,10 +167,12 @@ def main() -> int:
         "availability_decisions": [asdict(d) for d in availability],
         "opportunity_adjustments": {k: asdict(a) for k, a in adjustments.items()},
         "theses": {gid: asdict(t) for gid, t in theses.items()},
+        "weather": {gid: pk.weather for gid, pk in packets.items()},  # what the analysts were given, for the dashboard + postmortem
         "expert": {"unavailable": dict(expert.unavailable), "portfolio_notes": expert.portfolio_notes},
         "agents": agents_record, "exit_code": exit_code,
     })
     print(f"\nWrote the build record (theses, pools, lineups, failures) to {path}")
+    print("REMINDER: run scripts/log_rygl_calls.py (and add any hand calls to OPERATOR_CALLS) BEFORE kickoff so the call ledger stays prospective.")
     try:  # the dashboard script runs BEFORE the build, so the "Build lineups" tab is filled here
         refresh_build_panel(DASHBOARD_HTML, json.loads(path.read_text()), snapshot)
         print(f"Updated the 'Build lineups' tab in {DASHBOARD_HTML}")
