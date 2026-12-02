@@ -24,6 +24,9 @@ from nfl_dfs.storage.contest_results_store import ContestResult
 from nfl_dfs.tracking.postmortem.redesign_outcomes import RedesignLineupOutcome
 from nfl_dfs.tracking.postmortem.models import LineupOutcome, PlayerContext, PlayerOutcome, PostMortemReport
 from nfl_dfs.tracking.agent_roster import agent_display_name, is_active_agent
+from nfl_dfs.tracking.game_reads import GameRead
+from nfl_dfs.tracking.learning import Adjustment, LearningInputs
+from nfl_dfs.tracking.rygl_ledger import ScoredCall, summarize
 from nfl_dfs.tracking.season_record import SeasonRecord
 
 _STYLE = """
@@ -32,7 +35,7 @@ _STYLE = """
   h1 { font-size: 1.3rem; color: #7c9bff; margin-bottom: 4px; }
   h2 { font-size: 0.95rem; color: #aab4c8; text-transform: uppercase; letter-spacing: 0.04em; margin: 24px 0 10px; }
   .meta { color: #aab4c8; font-size: 0.8rem; margin-bottom: 8px; }
-  .card { background: #161c29; border: 1px solid #232a3d; border-radius: 10px; padding: 16px; margin-bottom: 14px; max-width: 900px; }
+  .card { background: #161c29; border: 1px solid #232a3d; border-radius: 10px; padding: 16px; margin-bottom: 14px; max-width: 900px; overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; max-width: 900px; }
   th, td { padding: 6px 10px; text-align: left; border-bottom: 1px solid #232a3d; font-size: 0.82rem; }
   th { color: #aab4c8; text-transform: uppercase; font-size: 0.68rem; letter-spacing: 0.04em; }
@@ -64,6 +67,16 @@ _STYLE = """
   .tag.dnp { background: #3a1c1c; color: #fb7979; cursor: help; }
   .tag.note { background: #232a3d; color: #aab4c8; cursor: help; }
   tr.detail-row td { padding-top: 0; }
+  .call { display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; }
+  .call.green { background: #11332a; color: #3ddc9b; }
+  .call.red { background: #3a1c1c; color: #fb7979; }
+  .call.yellow { background: #3a2c12; color: #ffc94d; }
+  .read-card h3 { font-size: 0.9rem; margin: 0 0 4px; color: #eef1f7; }
+  .read-card .headline { color: #aab4c8; font-size: 0.8rem; margin-bottom: 8px; }
+  .wx { color: #7c9bff; font-size: 0.75rem; margin-bottom: 6px; }
+  .why { color: #aab4c8; font-size: 0.72rem; }
+  .branch.realized td { background: #202a4d; font-weight: 600; }
+  .changeline td { background: #1d2740; color: #ffc94d; font-size: 0.74rem; }
 </style>
 """.strip()
 
@@ -475,12 +488,149 @@ def _render_redesign_outcomes(outcomes: tuple[RedesignLineupOutcome, ...]) -> st
     )
 
 
+def _pct(x: float | None) -> str:
+    return "--" if x is None else f"{x * 100:.0f}%"
+
+
+def _call_chip(color: str) -> str:
+    return f'<span class="call {html.escape(color)}">{html.escape(color)}</span>'
+
+
+def _summary_rows(rows: list[dict]) -> str:
+    order = {"green": 0, "yellow": 1, "red": 2}
+    out = []
+    for r in sorted(rows, key=lambda r: order.get(str(r["group"]), 9)):
+        out.append(
+            f"<tr><td>{_call_chip(str(r['group']))}</td><td class=\"num\">{r['n']}</td><td class=\"num\">{_fmt(r['mean_proj'])}</td>"
+            f"<td class=\"num\">{_fmt(r['mean_actual'])}</td><td class=\"num\">{r['mean_ratio']:.2f}</td>"
+            f"<td class=\"num\">{_pct(r['top5_rate'])}</td><td class=\"num\">{_pct(r['beat_q90_rate'])}</td></tr>"
+        )
+    return "".join(out)
+
+
+def _render_call_ledger(learning: LearningInputs | None, week: int) -> str:
+    if learning is None or not learning.scored_calls:
+        return ""
+    season_calls = [s for s in learning.scored_calls if s.call.source == "analyst"]
+    this_week = [s for s in season_calls if s.call.week == week]
+    head = "<thead><tr><th>Call</th><th>n</th><th>Avg proj</th><th>Avg actual</th><th>Actual / proj</th><th>Top-5 at pos</th><th>Beat own q90</th></tr></thead>"
+    tables = ""
+    for label, group in ((f"Week {week}", this_week), ("Season to date", season_calls)):
+        if group:
+            tables += f"<h3 class=\"why\" style=\"margin:10px 0 4px\">{label}</h3><table>{head}<tbody>{_summary_rows(summarize(group))}</tbody></table>"
+    movers = sorted(this_week, key=lambda s: -abs(s.call.expected_mult - 1.0) if s.call.expected_mult is not None else 0)
+    movers = [s for s in movers if s.call.color != "yellow"][:14]
+    rows = ""
+    for s in movers:
+        gap_cls = "green" if s.ratio >= 1.0 else "red"
+        rows += (
+            f"<tr><td>{_call_chip(s.call.color)}</td><td>{html.escape(s.call.name)} <span class=\"why\">{html.escape(s.call.position)}-{html.escape(s.call.team)}</span></td>"
+            f"<td class=\"num\">{_fmt(s.proj)}</td><td class=\"num\">{(s.call.expected_mult or 0):.2f}x</td><td class=\"num\">{_fmt(s.actual)}</td>"
+            f"<td class=\"num {gap_cls}\">{s.ratio:.2f}</td><td class=\"why\">{html.escape(s.call.rationale[:150])}</td></tr>"
+        )
+    calls_tbl = (
+        f"<h3 class=\"why\" style=\"margin:12px 0 4px\">Week {week}: the green and red calls and what happened</h3><table><thead><tr><th>Call</th><th>Player</th><th>Proj</th>"
+        f"<th>Our mult</th><th>Actual</th><th>Actual / proj</th><th>Why we made it</th></tr></thead><tbody>{rows}</tbody></table>"
+        if rows else ""
+    )
+    return (
+        "<h2>Pre-Game Call Ledger</h2>"
+        '<div class="card"><p class="why">Every player the analysts boosted (green) or cut (red) in their scenario branches, graded against what he scored. '
+        "Green should beat yellow, and yellow red, if the calls add anything beyond the projection.</p>"
+        f"{tables}{calls_tbl}</div>"
+    )
+
+
+def _render_game_reads(reads: list[GameRead] | None, week: int) -> str:
+    if not reads:
+        return ""
+    cards = []
+    for g in reads:
+        qrows = ""
+        for q in g.questions:
+            verdict = '<span class="badge cash">HIT</span>' if q.hit else '<span class="badge miss">MISS</span>'
+            kind = "game script" if q.is_lead else "matchup"
+            stated = _pct(q.adjusted)
+            qrows += (
+                f"<tr><td>{verdict}</td><td>{html.escape(q.text)}</td><td class=\"why\">{kind}</td>"
+                f"<td class=\"num\">{stated} <span class=\"why\">(base {_pct(q.anchor)})</span></td>"
+                f"<td class=\"num\">{q.actual:.3f}<span class=\"why\"> vs {q.threshold:g}</span></td></tr>"
+            )
+        brows = ""
+        for b in sorted(g.branches, key=lambda b: -b.prob):
+            cls = ' class="branch realized"' if b.realized else ' class="branch"'
+            tag = " &larr; what happened" if b.realized else ""
+            brows += f"<tr{cls}><td class=\"num\">{b.prob * 100:.0f}%</td><td>{html.escape(b.description)}{tag}</td></tr>"
+        wx = f'<div class="wx">Actual conditions: {html.escape(g.actual_weather)}</div>' if g.actual_weather else ""
+        unresolved = f'<div class="why">{g.unresolved_questions} question(s) could not be resolved from play-by-play.</div>' if g.unresolved_questions else ""
+        rp = f'<div class="why">The branch that happened was given {g.realized_prob * 100:.0f}% (a uniform spread over four branches is 25%).</div>' if g.realized_prob is not None else ""
+        cards.append(
+            f'<div class="card read-card"><h3>{html.escape(g.game_id)}</h3><div class="headline">{html.escape(g.headline)}</div>{wx}'
+            f"<table><thead><tr><th></th><th>Question we asked</th><th></th><th>Our probability</th><th>Actual</th></tr></thead><tbody>{qrows}</tbody></table>"
+            f'<table style="margin-top:8px"><thead><tr><th>Prob</th><th>Scenario</th></tr></thead><tbody>{brows}</tbody></table>{rp}{unresolved}</div>'
+        )
+    return f"<h2>Game Reads: What We Expected vs What Happened (Week {week})</h2>" + "".join(cards)
+
+
+def _render_learning_loop(learning: LearningInputs | None, adjustments: tuple[Adjustment, ...], lineup_avgs: dict[int, float] | None) -> str:
+    if learning is None or not learning.calibration:
+        return ""
+    by_week: dict[int, list[ScoredCall]] = {}
+    for s in learning.scored_calls:
+        if s.call.source == "analyst":
+            by_week.setdefault(s.call.week, []).append(s)
+    changes: dict[int, list[Adjustment]] = {}
+    for a in adjustments:
+        changes.setdefault(a.effective_week, []).append(a)
+    weeks = sorted({r["week"] for r in learning.calibration} | set(changes))
+    cal = {r["week"]: r for r in learning.calibration}
+    rows = ""
+    for w in weeks:
+        c = cal.get(w)
+        if c:
+            ratios = {str(r["group"]): r for r in summarize(by_week.get(w, []))}
+            def ratio(color):
+                r = ratios.get(color)
+                return "--" if r is None else f"{r['mean_ratio']:.2f} <span class=\"why\">(n={r['n']})</span>"
+            la = "" if not lineup_avgs or w not in lineup_avgs else f"{lineup_avgs[w]:.1f}"
+            ev = f"{_pct(c['event_stated'])} &rarr; {_pct(c['event_real'])} <span class=\"why\">(n={c['event_n']})</span>" if c["event_n"] else "--"
+            ld = f"{_pct(c['lead_stated'])} &rarr; {_pct(c['lead_real'])} <span class=\"why\">(n={c['lead_n']})</span>" if c["lead_n"] else "--"
+            br = f"{c['brier_adjusted']:.3f} / {c['brier_anchor']:.3f}" if c["brier_adjusted"] is not None else "--"
+            rows += (f"<tr><td>{w}</td><td>{ld}</td><td>{ev}</td><td class=\"num\">{br}</td><td class=\"num\">{ratio('green')}</td>"
+                     f"<td class=\"num\">{ratio('yellow')}</td><td class=\"num\">{ratio('red')}</td><td class=\"num\">{la}</td></tr>")
+        for a in changes.get(w, []):
+            rows += f'<tr class="changeline"><td colspan="8">&#9650; Week {w} onward: {html.escape(a.change)} ({html.escape(a.ref)})</td></tr>'
+    adj_rows = "".join(
+        f"<tr><td>{html.escape(a.date)}</td><td class=\"num\">{a.effective_week}</td><td>{html.escape(a.finding)}</td><td>{html.escape(a.change)}</td>"
+        f"<td>{html.escape(a.ref)}</td><td class=\"why\">{html.escape(a.watch)}</td></tr>"
+        for a in adjustments
+    )
+    adj_tbl = (
+        "<h3 class=\"why\" style=\"margin:14px 0 4px\">Adjustments we've made, and what to watch</h3>"
+        "<table><thead><tr><th>Date</th><th>Live from wk</th><th>What the postmortem showed</th><th>What we changed</th><th>Ref</th><th>What to watch</th></tr></thead>"
+        f"<tbody>{adj_rows}</tbody></table>"
+        if adj_rows else ""
+    )
+    return (
+        "<h2>Learning Loop: Are Our Reads Improving?</h2>"
+        '<div class="card"><p class="why">Stated vs actual: how often the events we asked about happened against the probability we gave them '
+        "(game-script questions, then matchup-event questions). Brier is adjusted / league base rate; lower is better, and 0.25 is a coin flip. "
+        "The right-hand columns are realized points as a share of projection for our green, yellow and red calls. "
+        "The highlighted rows mark when a change went live, so the weeks after it can be read against the weeks before.</p>"
+        "<table><thead><tr><th>Wk</th><th>Game script: stated &rarr; actual</th><th>Matchup events: stated &rarr; actual</th><th>Brier (ours / base)</th>"
+        f"<th>Green act/proj</th><th>Yellow</th><th>Red</th><th>Our lineups avg</th></tr></thead><tbody>{rows}</tbody></table>{adj_tbl}</div>"
+    )
+
+
 def render_postmortem_html(
     report: PostMortemReport,
     *,
     contest_results: tuple[ContestResult, ...] = (),
     season_records: tuple[SeasonRecord, ...] = (),
     redesign_outcomes: tuple[RedesignLineupOutcome, ...] = (),
+    learning: LearningInputs | None = None,
+    adjustments: tuple[Adjustment, ...] = (),
+    lineup_avgs: dict[int, float] | None = None,
 ) -> str:
     return f"""<!doctype html>
 <html>
@@ -490,6 +640,9 @@ def render_postmortem_html(
 <p class="meta">{len(report.lineup_outcomes)} lineup(s) tracked.</p>
 {_render_lineup_table(report.lineup_outcomes, report.archived_lineup_outcomes)}
 {_render_season_records(season_records)}
+{_render_learning_loop(learning, adjustments, lineup_avgs)}
+{_render_game_reads((learning.reads_by_week.get(report.week) if learning else None), report.week)}
+{_render_call_ledger(learning, report.week)}
 {_render_contest_results(contest_results)}
 {_render_redesign_outcomes(redesign_outcomes)}
 {_render_process_grade(report)}
