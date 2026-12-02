@@ -245,7 +245,7 @@ def build_evidence_packets(
                     ))
         weather = (weather_by_home_team or {}).get(home)
         if weather is None:
-            gaps.append("no weather reading for this game")
+            gaps.append("no weather reading for this game (do NOT treat as neutral: an outdoor game in rain or wind >= 15 mph runs ~4 pts less pass-heavy)")
 
         slate_window = next((r.get("slate_window") for r in by_team.get(home, []) if r.get("slate_window")), None)
         packets[game_id] = with_sha(EvidencePacket(

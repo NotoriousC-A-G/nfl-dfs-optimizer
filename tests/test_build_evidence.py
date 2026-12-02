@@ -200,6 +200,19 @@ def test_players_capped_at_ten_per_team_best_by_projection_plus_the_dst():
     assert "AAA_noproj" not in {x.canonical_id for x in p.players}  # no projection -> not listed, never invented
 
 
+def test_supplied_weather_reaches_the_packet_its_cite_keys_and_the_analyst_prompt():
+    from nfl_dfs.build.thesis.prompts import render_packet
+
+    wx = {"is_indoor": False, "severity": "severe", "wind_mph": 21.0, "has_precipitation": True}
+    p = build_evidence_packets(_pool(), _sp(), None, season=2026, week=5, weather_by_home_team={"AAA": wx})["BBB@AAA"]
+    assert p.weather == wx and not any("no weather reading" in g for g in p.data_gaps)
+    assert "weather.wind_mph" in packet_keys(p)  # the analyst may cite it
+    assert "'severity': 'severe'" in render_packet(p)
+    # and a missing reading is spelled out as NOT neutral in what the analyst reads
+    q = build_evidence_packets(_pool(), _sp(), None, season=2026, week=5)["BBB@AAA"]
+    assert "do not assume neutral" in render_packet(q)
+
+
 def test_missing_ownership_and_metrics_and_weather_become_named_data_gaps():
     p = build_evidence_packets(_pool(), _sp(), None, season=2026, week=5)["BBB@AAA"]
     gaps = " | ".join(p.data_gaps)
