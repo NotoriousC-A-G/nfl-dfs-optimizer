@@ -3,6 +3,7 @@ import dataclasses
 import pandas as pd
 
 from nfl_dfs.build.evidence.weather_input import (
+    precip_probability,
     expected_proe_shift,
     fetch_weather_for_slate,
     games_from_pool,
@@ -87,3 +88,15 @@ def test_no_warning_when_every_outdoor_game_has_a_reading():
     msgs: list[str] = []
     out = fetch_weather_for_slate([("CIN", "NO")], {("CIN", "NO"): "2026-11-29T18:00:00Z"}, fetch=lambda h, k: _reading(wind_mph=21.0, has_precipitation=True), emit=msgs.append)
     assert out["CIN"]["severity"] == "severe" and msgs == []
+
+
+def test_nws_chance_weights_the_precipitation_term_when_open_meteo_shows_none():
+    # week 13 MIA@DEN: Open-Meteo dry, NWS "Chance Snow Showers" 47%
+    r = _reading(wind_mph=3.0, has_precipitation=False, precipitation_band="none", nws_precipitation_probability_pct=47.0)
+    assert precip_probability(r) == 0.47 and expected_proe_shift(r) == round(-3.186 * 0.47, 2)
+    assert severity(_reading(wind_mph=3.0, has_precipitation=False, precipitation_band="none", nws_precipitation_probability_pct=60.0)) == "notable"
+    assert severity(_reading(wind_mph=3.0, has_precipitation=False, precipitation_band="none", nws_precipitation_probability_pct=20.0)) == "none"
+    # Open-Meteo wet wins outright: full term regardless of a low NWS number; no NWS figure and no rain = no term
+    assert precip_probability(_reading(precipitation_band="light_rain", nws_precipitation_probability_pct=10.0)) == 1.0
+    assert precip_probability(_reading(has_precipitation=False, precipitation_band="none", nws_precipitation_probability_pct=None)) == 0.0
+    assert weather_packet_dict(r)["precip_probability"] == 0.47

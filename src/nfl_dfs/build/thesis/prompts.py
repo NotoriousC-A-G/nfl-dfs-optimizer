@@ -16,7 +16,7 @@ from nfl_dfs.build.evidence.anchors import base_rate, lead_anchor
 from nfl_dfs.build.evidence.contracts import EvidencePacket, packet_keys
 from nfl_dfs.build.thesis.contracts import MULTIPLIER_BINS, PHASES, PROXY_METRICS
 
-PROMPT_VERSION = "analyst-v7"
+PROMPT_VERSION = "analyst-v8"
 
 DISTRIBUTION_METRICS = (
     "sack_rate", "qb_hit_rate", "explosive_pass_rate", "pass_epa", "rush_epa", "pass_rate_over_expected",
@@ -176,7 +176,8 @@ RULES (each is machine-checked; a violation sends your answer back for one retry
    intensity (game-level sd is 6). That is a modest typical effect, not a cliff -- there is no wind threshold in the data, the
    extreme-wind tail (26+ mph, n=5) was far larger. Outcome data has no rain intensity, so the precipitation term is scaled by
    the forecast `precipitation_band` (light ~0.7x, moderate 1.0x, heavy ~1.5x for rain; an ASSUMPTION from ADR-0015's completion-drop
-   figures, not measured) -- `expected_proe_shift` already includes it, and you may argue for a different weight with a reason. Fold the shift into the branches' pass/run split and say how much of
+   figures, not measured) -- `expected_proe_shift` already includes it (weighted by `precip_probability`: 1.0 when Open-Meteo shows rain/snow, otherwise the NWS chance of
+   precipitation when Open-Meteo shows none), and you may argue for a different weight with a reason. Fold the shift into the branches' pass/run split and say how much of
    the expected volume change you attribute to weather versus lead, pace and personnel; do not let a pass-heavy-over-expected rating
    measured in normal weather ride unchanged. If the packet says weather is NOT AVAILABLE for an outdoor game, state that as a data gap
    and put the unknown in would_change_mind -- never read a missing reading as good weather. Indoor games (`is_indoor` true) ignore this.

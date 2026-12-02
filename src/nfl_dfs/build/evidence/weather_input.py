@@ -72,9 +72,20 @@ _ET = ZoneInfo("America/New_York")
 
 
 def _is_wet(reading: WeatherReading) -> bool:
+    """Open-Meteo (the primary source) shows rain/snow in the window: banded rate when present, else the precipitation flag."""
     if reading.precipitation_band not in (None, "none"):
         return True  # rate-banded (ADR-0015) -- the better signal when present
     return bool(reading.has_precipitation) or bool(reading.nws_storm_flag)
+
+
+def precip_probability(reading: WeatherReading) -> float:
+    """How much of the precipitation term applies. 1.0 when Open-Meteo shows rain/snow; when it shows none but the NWS gives a chance
+    (e.g. 'Chance Snow Showers 47%' on a game Open-Meteo calls dry -- week 13 MIA@DEN), that chance, so the two sources disagreeing
+    shows up as a probability-weighted shift instead of being dropped. The NWS figure is its window maximum, so this leans cautious."""
+    if _is_wet(reading):
+        return 1.0
+    p = reading.nws_precipitation_probability_pct
+    return 0.0 if p is None else max(0.0, min(p / 100.0, 1.0))
 
 
 def precip_intensity_scale(reading: WeatherReading) -> float:
@@ -85,11 +96,12 @@ def precip_intensity_scale(reading: WeatherReading) -> float:
 
 def expected_proe_shift(reading: WeatherReading) -> float:
     """Expected change in game pass-rate-over-expected (points) from this weather: the historical wind/precip fit, with the
-    precipitation term scaled by forecast intensity (an assumption -- see module docstring). 0 indoors."""
+    precipitation term scaled by forecast intensity (an assumption -- see module docstring) and weighted by the chance it is
+    wet (`precip_probability`). 0 indoors."""
     if reading.is_indoor:
         return 0.0
     wind = reading.wind_mph or 0.0
-    precip = max(PROE_PRECIP * precip_intensity_scale(reading), PRECIP_SHIFT_FLOOR) if _is_wet(reading) else 0.0
+    precip = max(PROE_PRECIP * precip_intensity_scale(reading), PRECIP_SHIFT_FLOOR) * precip_probability(reading)
     return round(PROE_PER_MPH_ABOVE_5 * max(wind - 5.0, 0.0) + precip, 2)
 
 
@@ -113,6 +125,7 @@ def weather_packet_dict(reading: WeatherReading) -> dict[str, Any]:
         "severity": severity(reading),
         "expected_proe_shift": expected_proe_shift(reading),
         "precip_intensity_scale": precip_intensity_scale(reading) if _is_wet(reading) else None,
+        "precip_probability": precip_probability(reading),
         "temperature_f": reading.temperature_f,
         "wind_mph": reading.wind_mph,
         "has_precipitation": reading.has_precipitation,
