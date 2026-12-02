@@ -49,6 +49,8 @@ from nfl_dfs.tracking.postmortem_renderer import render_postmortem_html
 from nfl_dfs.tracking.season_record import compute_season_records
 from nfl_dfs.build.evidence.metrics import team_game_metrics
 from nfl_dfs.tracking.learning import assemble as assemble_learning, read_adjustments
+from nfl_dfs.ingestion.nflverse_schedule import import_schedules
+from nfl_dfs.tracking.weather_log import read_log as read_weather_log, season_checks
 
 SEASON = 2026
 WEEK = 12
@@ -119,11 +121,14 @@ def main() -> None:
     for wk in sorted({r.week for r in agent_rows}):
         scores = [r.total_dk_score for r in agent_rows if r.week == wk]
         lineup_avgs[wk] = sum(scores) / len(scores)
+    wx_checks, wx_baseline = season_checks(SEASON, pbp, import_schedules([SEASON]))
+    print(f"Weather log: {len(read_weather_log(season=SEASON))} forecast row(s); {len(wx_checks)} game(s) scored.")
     print(f"Learning loop: {len(learning.scored_calls)} scored calls, {sum(len(v) for v in learning.reads_by_week.values())} game reads over weeks {sorted(learning.reads_by_week)}.")
 
     html_out = render_postmortem_html(
         report, contest_results=contest_results, season_records=season_records, redesign_outcomes=redesign_outcomes,
         learning=learning, adjustments=tuple(read_adjustments()), lineup_avgs=lineup_avgs,
+        weather_checks=tuple(wx_checks), weather_baseline=wx_baseline, weather_logged_weeks=len({c.forecast.week for c in wx_checks if c.forecast}),
     )
     with open(OUTPUT_PATH, "w") as f:
         f.write(html_out)

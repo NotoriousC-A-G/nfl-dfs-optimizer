@@ -68,7 +68,7 @@ def _load(games: set[str] | None):
     if _warn:
         print(f"WARNING: {_warn}")
     _played = fetch_played_weeks(snapshot["player_pool"], season=SEASON, through_week=WEEK - 1)
-    packets = build_evidence_packets(snapshot["player_pool"], snapshot["stack_profiles"], tg_current, season=SEASON, week=WEEK, as_of=as_of, availability=availability, opportunity=trailing_shares(pbp, season=SEASON, through_week=WEEK - 1, played_weeks=_played), depth_chart=fetch_depth_chart(SEASON), played_weeks=_played, weather_by_home_team=fetch_weather_for_snapshot(snapshot, season=SEASON, week=WEEK))
+    packets = build_evidence_packets(snapshot["player_pool"], snapshot["stack_profiles"], tg_current, season=SEASON, week=WEEK, as_of=as_of, availability=availability, opportunity=trailing_shares(pbp, season=SEASON, through_week=WEEK - 1, played_weeks=_played), depth_chart=fetch_depth_chart(SEASON), played_weeks=_played, weather_by_home_team=fetch_weather_for_snapshot(snapshot, season=SEASON, week=WEEK, log_source="analysts"))
     if games:
         unknown = games - set(packets)
         if unknown:

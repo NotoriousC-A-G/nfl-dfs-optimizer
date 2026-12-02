@@ -28,6 +28,7 @@ from nfl_dfs.tracking.game_reads import GameRead
 from nfl_dfs.tracking.learning import Adjustment, LearningInputs
 from nfl_dfs.tracking.rygl_ledger import ScoredCall, summarize
 from nfl_dfs.tracking.season_record import SeasonRecord
+from nfl_dfs.tracking.weather_log import WeatherCheck, model_check
 
 _STYLE = """
 <style>
@@ -622,6 +623,48 @@ def _render_learning_loop(learning: LearningInputs | None, adjustments: tuple[Ad
     )
 
 
+def _render_weather_check(checks: tuple[WeatherCheck, ...], baseline: float | None, week: int, logged_weeks: int) -> str:
+    if not checks:
+        return (
+            "<h2>Weather: Forecast vs What Happened</h2><div class=\"card\"><p class=\"why\">No weather forecasts logged yet for the games on file. "
+            "Forecasts are appended by the build scripts, the live dashboard and <code>scripts/log_weather.py</code> (run it right before lock); "
+            "once a week's games are played this section scores them.</p></div>"
+        )
+    this_week = [c for c in checks if c.forecast is not None and c.forecast.week == week]
+    rows = ""
+    for c in sorted(this_week, key=lambda c: (c.forecast.expected_proe_shift or 0.0)):
+        f, a = c.forecast, c.actual
+        if f.is_indoor:
+            continue
+        fc = f"{f.temperature_f:.0f}&deg;F, {f.wind_mph:.0f} mph, {html.escape(str(f.precipitation_band or ('wet' if f.has_precipitation else 'dry')).replace('_', ' '))}" if f.wind_mph is not None and f.temperature_f is not None else "n/a"
+        ac = f"{a['temp']:.0f}&deg;F, {a['wind']:.0f} mph, {'wet' if a['wet'] else 'dry'}" if a["temp"] is not None and a["wind"] is not None else html.escape(str(a["text"] or "n/a"))
+        err = "" if c.wind_error is None else f"{c.wind_error:+.0f} mph"
+        wet = "" if c.wet_forecast_right is None else ("<span class=\"green\">right</span>" if c.wet_forecast_right else "<span class=\"red\">wrong</span>")
+        exp = f"{f.expected_proe_shift:+.1f}" if f.expected_proe_shift is not None else "--"
+        act = "--" if c.actual_shift is None else f"{c.actual_shift:+.1f}"
+        vs = "--" if c.vs_line is None else f"{c.vs_line:+.1f}"
+        rows += (
+            f"<tr><td>{html.escape(c.game_id)}</td><td>{fc}</td><td>{ac}</td><td class=\"num\">{err}</td><td>{wet}</td>"
+            f"<td class=\"num\">{exp}</td><td class=\"num\">{act}</td><td class=\"num\">{vs}</td><td class=\"num\">{c.pass_attempts if c.pass_attempts is not None else '--'}</td></tr>"
+        )
+    mc = model_check(checks)
+    mrows = "".join(
+        f"<tr><td>{html.escape(r['severity'])}</td><td class=\"num\">{r['n']}</td><td class=\"num\">{r['expected_shift']:+.1f}</td>"
+        f"<td class=\"num\">{r['actual_shift']:+.1f}</td><td class=\"num\">{'--' if r['vs_line'] is None else format(r['vs_line'], '+.1f')}</td></tr>" for r in mc
+    )
+    base = "" if baseline is None else f" Realized shift = the game's pass rate over expected minus {baseline:+.1f}, the average for calm, dry outdoor games this season."
+    return (
+        "<h2>Weather: Forecast vs What Happened</h2>"
+        "<div class=\"card\"><p class=\"why\">The last forecast we logged before kickoff, next to the conditions the play-by-play recorded, and what the game did. "
+        "Expected shift is our model's call on pass rate over expected (points); realized shift is what happened." + base + "</p>"
+        "<table><thead><tr><th>Game</th><th>Forecast</th><th>Actual</th><th>Wind error</th><th>Wet?</th><th>Expected shift</th><th>Realized shift</th><th>Pts vs line</th><th>Pass att</th></tr></thead>"
+        f"<tbody>{rows}</tbody></table>"
+        f"<h3 class=\"why\" style=\"margin:14px 0 4px\">Model check, all {logged_weeks} logged week(s): is the shift we expect the shift we get?</h3>"
+        "<table><thead><tr><th>Forecast severity</th><th>Games</th><th>Avg expected shift</th><th>Avg realized shift</th><th>Avg pts vs line</th></tr></thead>"
+        f"<tbody>{mrows}</tbody></table></div>"
+    )
+
+
 def render_postmortem_html(
     report: PostMortemReport,
     *,
@@ -631,6 +674,9 @@ def render_postmortem_html(
     learning: LearningInputs | None = None,
     adjustments: tuple[Adjustment, ...] = (),
     lineup_avgs: dict[int, float] | None = None,
+    weather_checks: tuple[WeatherCheck, ...] = (),
+    weather_baseline: float | None = None,
+    weather_logged_weeks: int = 0,
 ) -> str:
     return f"""<!doctype html>
 <html>
@@ -641,6 +687,7 @@ def render_postmortem_html(
 {_render_lineup_table(report.lineup_outcomes, report.archived_lineup_outcomes)}
 {_render_season_records(season_records)}
 {_render_learning_loop(learning, adjustments, lineup_avgs)}
+{_render_weather_check(weather_checks, weather_baseline, report.week, weather_logged_weeks)}
 {_render_game_reads((learning.reads_by_week.get(report.week) if learning else None), report.week)}
 {_render_call_ledger(learning, report.week)}
 {_render_contest_results(contest_results)}
