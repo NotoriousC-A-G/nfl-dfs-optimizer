@@ -3,6 +3,7 @@ import dataclasses
 import pandas as pd
 
 from nfl_dfs.build.evidence.weather_input import (
+    expected_proe_shift,
     fetch_weather_for_slate,
     games_from_pool,
     kickoff_utc_by_game,
@@ -17,19 +18,26 @@ def _reading(**kw):
     return dataclasses.replace(base, **kw)
 
 
-def test_severity_labels():
+def test_expected_shift_follows_the_fit_and_severity_is_graded_not_a_wind_cliff():
+    assert expected_proe_shift(neutral_reading("MIN", "x", reason="dome")) == 0.0
     assert severity(neutral_reading("MIN", "x", reason="dome")) == "none"
-    assert severity(_reading(wind_mph=5.0, has_precipitation=False)) == "none"
+    assert abs(expected_proe_shift(_reading(wind_mph=15.0, has_precipitation=False)) - (-1.51)) < 0.01  # 15 mph is NOT a threshold: -1.5, "notable" only barely
+    assert severity(_reading(wind_mph=12.0, has_precipitation=False)) == "none"  # -1.06
     assert severity(_reading(wind_mph=16.0, has_precipitation=False)) == "notable"
-    assert severity(_reading(wind_mph=6.0, has_precipitation=True)) == "notable"
-    assert severity(_reading(wind_mph=21.0, has_precipitation=False)) == "severe"  # the week-12 NO@CIN case (rain + 21 mph)
-    assert severity(_reading(wind_mph=16.0, has_precipitation=True)) == "severe"
-    assert severity(_reading(wind_mph=2.0, has_precipitation=None, precipitation_band="heavy_snow")) == "notable"
+    assert severity(_reading(wind_mph=3.0, has_precipitation=True)) == "notable"  # rain alone: -3.2
+    assert severity(_reading(wind_mph=21.0, has_precipitation=True)) == "severe"  # the week-12 NO@CIN case: -5.6
+    assert severity(_reading(wind_mph=27.0, has_precipitation=False)) == "severe"  # extreme-wind tail override
+    assert abs(expected_proe_shift(_reading(wind_mph=21.0, has_precipitation=True)) - (-5.6)) < 0.05
+
+
+def test_precipitation_band_counts_as_wet_and_dry_band_overrides_a_stray_flag():
+    assert severity(_reading(wind_mph=2.0, has_precipitation=None, precipitation_band="heavy_rain")) == "notable"
+    assert expected_proe_shift(_reading(wind_mph=2.0, has_precipitation=None, precipitation_band="light_rain")) == -3.19
 
 
 def test_packet_dict_is_primitives_and_keeps_unavailable_legs_as_none():
     d = weather_packet_dict(_reading(wind_mph=21.0, has_precipitation=True, precipitation_band=None))
-    assert d["severity"] == "severe" and d["wind_mph"] == 21.0 and d["precipitation_band"] is None
+    assert d["severity"] == "severe" and d["expected_proe_shift"] < -5 and d["wind_mph"] == 21.0 and d["precipitation_band"] is None
     assert all(isinstance(v, (str, int, float, bool, type(None))) for v in d.values())
 
 

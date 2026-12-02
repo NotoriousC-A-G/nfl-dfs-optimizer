@@ -171,12 +171,14 @@ RULES (each is machine-checked; a violation sends your answer back for one retry
    the branch it points toward (`leans_branch`, a non-residual branch id, or null) and what you would watch for (`watch`). `evidence_keys`
    must be citeable packet keys. The pivotal questions above are only the MEASURABLE form of these battles (so the call can be graded and the
    game's branches get probabilities); the battles are where your football judgment goes. Do not restate a statistic as a battle.
-12. WEATHER (outdoor games): rain/snow or wind >= 15 mph is a first-order driver of the script, not a footnote. This season those games
-   (n=19) landed ~3 points UNDER the total and ~4 points less pass-heavy than expected (week 12 NO@CIN: rain, 52F, 21 mph wind, 28 points on a
-   47.5 line, the favorite threw 21 times). When the packet's weather shows `severity` notable or severe, cut quarterback and pass-catcher
-   volume and lift run share and defense/special-teams scoring in the branches, and say so; a pass-heavy-over-expected rating measured in
-   normal weather does not carry over. If the packet says weather is NOT AVAILABLE for an outdoor game, say that in a data-gap claim and put
-   the unknown in would_change_mind -- never read a missing weather reading as good weather. Indoor games (`is_indoor` true) ignore this rule.
+12. WEATHER (outdoor games): the packet gives the readings and `expected_proe_shift`, the historical shift in the game's pass rate over
+   expected (2018-2026, 1,530 outdoor games): about -0.15 points per mph of wind above 5 and about -3.2 points for rain/snow at any
+   intensity (game-level sd is 6). That is a modest typical effect, not a cliff -- there is no wind threshold in the data, the
+   extreme-wind tail (26+ mph, n=5) was far larger, and outcome data has no rain intensity, so `precipitation_band` (light/moderate/heavy)
+   is information for you to weigh, not a measured multiplier. Fold the shift into the branches' pass/run split and say how much of
+   the expected volume change you attribute to weather versus lead, pace and personnel; do not let a pass-heavy-over-expected rating
+   measured in normal weather ride unchanged. If the packet says weather is NOT AVAILABLE for an outdoor game, state that as a data gap
+   and put the unknown in would_change_mind -- never read a missing reading as good weather. Indoor games (`is_indoor` true) ignore this.
 
 OUTPUT: a single JSON object, no markdown fences, no commentary, exactly this shape:
 {{

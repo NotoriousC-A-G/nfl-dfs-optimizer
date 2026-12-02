@@ -6,9 +6,21 @@ Week 12 (2026-11-29) is the cost: NO@CIN played in rain, 52F, SE wind 21 mph (28
 CIN 21 pass attempts against ~40 expected) after the analysts built a pass-heavy CIN thesis while their own
 packet said "no weather reading".
 
-Season to date (weeks 1-12, outdoor games): rain/snow or wind >= 15 mph (n=19) landed 2.8 points UNDER the
-total and ~4 points less pass-heavy than expected; every other outdoor game landed 1.2 over. The thresholds in
-`severity` come from that, and are descriptive labels for the analyst, not gates -- nothing is filtered or capped.
+What the history says (1,530 outdoor games with a pass-rate-over-expected reading, 2018-2026, nflverse play-by-play):
+  * pass rate over expected (PROE, game-level, sd 6.1 points) falls ~0.15 points per mph of wind above 5 mph (se 0.04), and
+    ~3.2 points when it is raining/snowing at all (se 0.6) -- the rain effect holds in calm wind (n=89). Totals come in
+    ~0.2 points per mph (above 5) and ~4 points under the line in rain/snow (the market only partly prices it).
+  * Wind is graded, not a cliff: there is no 15 mph threshold in the data. Dry-game PROE by wind: 0-5 mph +0.2, 6-10 -0.9,
+    11-15 -0.5, 16-20 -1.8, 21-25 -2.8 (n=10), 26+ -12 (n=5). The straight line understates the extreme tail.
+  * The historical weather text records rain/snow but NOT intensity, so "heavy" vs "light" cannot be measured from outcomes
+    (the 19 "light rain" games actually ran 7 points under the line, vs 4 for plain "rain" -- noise at that size). Intensity
+    does come through on the forecast side as `precipitation_band` (ADR-0015 rate bands), so it is passed to the analyst as
+    information, with no outcome-backed multiplier attached.
+  * Typical effects are modest (a rain game is ~0.5 sd of game PROE); only the combinations and the extreme-wind tail are big.
+    Weather is one input alongside lead, pace and personnel -- week 12 NO@CIN (rain, 52F, SE wind 21 mph; 28 points on a 47.5
+    line; CIN 21 pass attempts vs ~40 expected) had all of them at once.
+
+`expected_proe_shift` applies that fit; `severity` ('none' < 'notable' < 'severe') is a label derived from it, nothing is gated.
 
 What this module does:
   * `fetch_weather_for_slate` -- one reading per game from `ingestion/weather.fetch_weather_reading` (Open-Meteo
@@ -30,20 +42,37 @@ from nfl_dfs.ingestion.stadiums import get_stadium
 from nfl_dfs.ingestion.weather import WeatherReading, fetch_weather_reading
 from nfl_dfs.normalization.team_aliases import normalize_team
 
-WIND_NOTABLE_MPH = 15.0
-WIND_SEVERE_MPH = 20.0
+# Fit on 1,530 outdoor games, 2018-2026: PROE ~ b_wind * max(wind - 5, 0) + b_precip * [rain/snow]. se: wind 0.037, precip 0.59.
+PROE_PER_MPH_ABOVE_5 = -0.151
+PROE_PRECIP = -3.186
+WIND_TAIL_MPH = 25.0  # 5 games at 26+ mph averaged -12 PROE, far past the line: flagged severe regardless of the fit
+NOTABLE_AT = -1.5  # expected PROE shift (points)
+SEVERE_AT = -4.0
 _ET = ZoneInfo("America/New_York")
 
 
+def _is_wet(reading: WeatherReading) -> bool:
+    if reading.precipitation_band not in (None, "none"):
+        return True  # rate-banded (ADR-0015) -- the better signal when present
+    return bool(reading.has_precipitation) or bool(reading.nws_storm_flag)
+
+
+def expected_proe_shift(reading: WeatherReading) -> float:
+    """Expected change in game pass-rate-over-expected (points) from this weather, from the historical fit. 0 indoors."""
+    if reading.is_indoor:
+        return 0.0
+    wind = reading.wind_mph or 0.0
+    return round(PROE_PER_MPH_ABOVE_5 * max(wind - 5.0, 0.0) + (PROE_PRECIP if _is_wet(reading) else 0.0), 2)
+
+
 def severity(reading: WeatherReading) -> str:
-    """'none' | 'notable' | 'severe' -- a label, from the season-to-date finding above. Indoor is always 'none'."""
+    """'none' | 'notable' | 'severe', from `expected_proe_shift` (<= -1.5 notable, <= -4 severe) or wind at the extreme tail."""
     if reading.is_indoor:
         return "none"
-    wind = reading.wind_mph or 0.0
-    wet = bool(reading.has_precipitation) or bool(reading.nws_storm_flag) or (reading.precipitation_band not in (None, "none"))
-    if wind >= WIND_SEVERE_MPH or (wet and wind >= WIND_NOTABLE_MPH):
+    shift = expected_proe_shift(reading)
+    if shift <= SEVERE_AT or (reading.wind_mph or 0.0) >= WIND_TAIL_MPH:
         return "severe"
-    if wind >= WIND_NOTABLE_MPH or wet:
+    if shift <= NOTABLE_AT:
         return "notable"
     return "none"
 
@@ -54,6 +83,7 @@ def weather_packet_dict(reading: WeatherReading) -> dict[str, Any]:
     return {
         "is_indoor": reading.is_indoor,
         "severity": severity(reading),
+        "expected_proe_shift": expected_proe_shift(reading),
         "temperature_f": reading.temperature_f,
         "wind_mph": reading.wind_mph,
         "has_precipitation": reading.has_precipitation,
