@@ -68,6 +68,7 @@ not the quadratic.
 from __future__ import annotations
 
 import re
+import time
 import warnings
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -511,27 +512,37 @@ def fetch_open_meteo_window(latitude: float, longitude: float, kickoff_utc: date
     return parse_open_meteo_window(response.json(), kickoff_utc)
 
 
-def fetch_nws_window(latitude: float, longitude: float, kickoff_utc: datetime, *, session=None) -> WeatherWindow | None:
+NWS_ATTEMPTS = 3  # api.weather.gov times out now and then; a blank NWS leg changes the packet fingerprint and re-asks a game (week 13, BUF@NE)
+NWS_RETRY_SLEEP_SECONDS = 2.0
+
+
+def fetch_nws_window(latitude: float, longitude: float, kickoff_utc: datetime, *, session=None, attempts: int = NWS_ATTEMPTS, sleep=time.sleep) -> WeatherWindow | None:
     """Two-call NWS flow (`/points/{lat},{lon}` -> the gridpoint's own `forecastHourly` URL),
-    per Phase 0's note that NWS requires a descriptive `User-Agent`. Returns `None` (rather than
-    raising) on any failure -- NWS is the secondary cross-check per PRD Section 4/6, so a pull
+    per Phase 0's note that NWS requires a descriptive `User-Agent`. Retries a failed pull (`attempts` tries, a short pause between)
+    because a transient timeout otherwise blanks the NWS fields. Returns `None` (rather than
+    raising) once every attempt has failed -- NWS is the secondary cross-check per PRD Section 4/6, so a pull
     that only has Open-Meteo should still proceed, just without the storm cross-check, with that
     absence visible in `WeatherReading.source_notes`."""
     import requests
 
     http = session or requests
     headers = {"User-Agent": NWS_USER_AGENT}
-    try:
-        points = http.get(NWS_POINTS_URL.format(lat=latitude, lon=longitude), headers=headers, timeout=_TIMEOUT)
-        points.raise_for_status()
-        hourly_url = points.json()["properties"]["forecastHourly"]
-        hourly = http.get(hourly_url, headers=headers, timeout=_TIMEOUT)
-        hourly.raise_for_status()
-        periods = hourly.json()["properties"]["periods"]
-        return parse_nws_hourly_window(periods, kickoff_utc)
-    except Exception as exc:  # noqa: BLE001 -- secondary source, degrade gracefully
-        warnings.warn(f"NWS cross-check unavailable ({exc!r}) -- proceeding with Open-Meteo only", stacklevel=2)
-        return None
+    last_exc: Exception | None = None
+    for attempt in range(1, max(1, attempts) + 1):
+        try:
+            points = http.get(NWS_POINTS_URL.format(lat=latitude, lon=longitude), headers=headers, timeout=_TIMEOUT)
+            points.raise_for_status()
+            hourly_url = points.json()["properties"]["forecastHourly"]
+            hourly = http.get(hourly_url, headers=headers, timeout=_TIMEOUT)
+            hourly.raise_for_status()
+            periods = hourly.json()["properties"]["periods"]
+            return parse_nws_hourly_window(periods, kickoff_utc)
+        except Exception as exc:  # noqa: BLE001 -- secondary source, degrade gracefully
+            last_exc = exc
+            if attempt < attempts:
+                sleep(NWS_RETRY_SLEEP_SECONDS * attempt)
+    warnings.warn(f"NWS cross-check unavailable after {attempts} attempt(s) ({last_exc!r}) -- proceeding with Open-Meteo only", stacklevel=2)
+    return None
 
 
 def fetch_weather_reading(team: str, kickoff_utc_str: str, *, session=None) -> WeatherReading:

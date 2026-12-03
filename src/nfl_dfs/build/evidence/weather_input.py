@@ -36,7 +36,8 @@ What this module does:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+import dataclasses
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
 from zoneinfo import ZoneInfo
 
@@ -164,17 +165,27 @@ def games_from_pool(player_pool: list[dict]) -> list[tuple[str, str]]:
     return list(seen)
 
 
+def _lacks_nws(reading: WeatherReading) -> bool:
+    return (not reading.is_indoor) and reading.nws_short_forecast is None and reading.nws_precipitation_probability_pct is None
+
+
 def fetch_weather_for_slate(
     games: list[tuple[str, str]],
     kickoffs: dict[tuple[str, str], str],
     *,
     fetch: Callable[[str, str], WeatherReading] = fetch_weather_reading,
     emit: Callable[[str], None] = print,
+    carry_forward: Callable[[str, str], Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """{home_team: weather packet dict}. Prints a WARNING for every OUTDOOR game left without a reading (no kickoff
-    time found, or the fetch failed) -- an indoor game never needs one."""
+    time found, or the fetch failed) -- an indoor game never needs one.
+
+    `carry_forward(home, away)` returns the most recent logged look for that game (or None). When the fresh reading came back
+    WITHOUT its NWS leg (the secondary source timed out) the NWS forecast text and precipitation chance are carried over from that
+    look, and the game is named in a notice -- a blank leg would otherwise flip the packet fingerprint and re-ask the game's analyst."""
     out: dict[str, dict[str, Any]] = {}
     missing: list[str] = []
+    carried: list[str] = []
     for home, away in games:
         try:
             outdoor = not get_stadium(home).is_indoor
@@ -186,17 +197,48 @@ def fetch_weather_for_slate(
             reason = "no kickoff time in the schedule"
         else:
             try:
-                out[home] = weather_packet_dict(fetch(home, kickoff))
+                reading = fetch(home, kickoff)
+                if carry_forward is not None and _lacks_nws(reading):
+                    prior = carry_forward(home, away)
+                    if prior is not None and (prior.nws_short_forecast is not None or prior.nws_precip_prob_pct is not None):
+                        reading = dataclasses.replace(
+                            reading, nws_short_forecast=prior.nws_short_forecast, nws_precipitation_probability_pct=prior.nws_precip_prob_pct,
+                            source_notes=f"{reading.source_notes} | NWS leg carried forward from the {prior.fetched_at} look (live NWS pull failed)".strip(" |"),
+                        )
+                        carried.append(f"{away}@{home} (from {prior.fetched_at})")
+                out[home] = weather_packet_dict(reading)
             except Exception as exc:  # noqa: BLE001
                 reason = f"fetch failed: {exc}"
         if reason and outdoor:
             missing.append(f"{away}@{home} ({reason})")
+    if carried:
+        emit("NOTICE: NWS pull failed for " + "; ".join(carried) + " -- carried the earlier logged NWS forecast forward so the packet stays comparable.")
     if missing:
         emit(
             "WARNING: NO WEATHER READING for outdoor game(s): " + "; ".join(missing)
             + " -- the analysts will be told it is missing, not neutral. Check wind/precipitation by hand before locking."
         )
     return out
+
+
+def _logged_nws_lookup(season: int, week: int, *, path=None, max_age_hours: float = 72.0) -> Callable[[str, str], Any]:
+    """Latest logged look for a game that HAS NWS data and is recent enough to still describe the same forecast window."""
+    from nfl_dfs.tracking.weather_log import read_log
+
+    try:
+        rows = [r for r in read_log(path=path, season=season, week=week) if r.nws_short_forecast is not None or r.nws_precip_prob_pct is not None]
+    except Exception:  # noqa: BLE001 -- the lookup is a convenience; never let it break a fetch
+        rows = []
+    cutoff = (datetime.now(timezone.utc) - timedelta(hours=max_age_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    best: dict[tuple[str, str], Any] = {}
+    for r in sorted(rows, key=lambda r: r.fetched_at):
+        if r.fetched_at >= cutoff:
+            best[(r.home, r.away)] = r
+
+    def lookup(home: str, away: str):
+        return best.get((home, away))
+
+    return lookup
 
 
 def fetch_weather_for_snapshot(
@@ -215,7 +257,7 @@ def fetch_weather_for_snapshot(
     except Exception as exc:  # noqa: BLE001
         emit(f"WARNING: could not load the schedule for kickoff times ({exc}); no weather will be fetched")
         kickoffs = {}
-    weather = fetch_weather_for_slate(games, kickoffs, fetch=fetch, emit=emit)
+    weather = fetch_weather_for_slate(games, kickoffs, fetch=fetch, emit=emit, carry_forward=_logged_nws_lookup(season, week))
     if log_source:
         log_slate_weather(weather, games, kickoffs, season=season, week=week, source=log_source, emit=emit)
     return weather

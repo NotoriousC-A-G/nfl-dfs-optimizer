@@ -100,3 +100,45 @@ def test_nws_chance_weights_the_precipitation_term_when_open_meteo_shows_none():
     assert precip_probability(_reading(precipitation_band="light_rain", nws_precipitation_probability_pct=10.0)) == 1.0
     assert precip_probability(_reading(has_precipitation=False, precipitation_band="none", nws_precipitation_probability_pct=None)) == 0.0
     assert weather_packet_dict(r)["precip_probability"] == 0.47
+
+
+def test_failed_nws_leg_is_carried_forward_from_the_last_logged_look_and_named():
+    from nfl_dfs.tracking.weather_log import WeatherLogRow
+
+    prior = WeatherLogRow(2026, 13, "BUF@NE", "NE", "BUF", "2026-12-02T23:00:00Z", "2026-12-06T18:00:00Z", "build", False, 38.0, 6.0, "none", False,
+                          "Mostly Sunny", 8.0, -0.4, None, "none")
+    blank = _reading(wind_mph=6.0, has_precipitation=False, precipitation_band="none")  # NWS timed out: no forecast text, no chance
+    msgs: list[str] = []
+    out = fetch_weather_for_slate([("NE", "BUF")], {("NE", "BUF"): "2026-12-06T18:00:00Z"}, fetch=lambda h, k: blank, emit=msgs.append, carry_forward=lambda h, a: prior)
+    assert out["NE"]["nws_short_forecast"] == "Mostly Sunny" and out["NE"]["nws_precipitation_probability_pct"] == 8.0
+    assert any("carried the earlier logged NWS forecast forward" in m and "BUF@NE" in m for m in msgs)
+    # no prior look (or no carry_forward) -> unchanged, nothing invented
+    assert fetch_weather_for_slate([("NE", "BUF")], {("NE", "BUF"): "2026-12-06T18:00:00Z"}, fetch=lambda h, k: blank, emit=lambda m: None, carry_forward=lambda h, a: None)["NE"]["nws_short_forecast"] is None
+    assert fetch_weather_for_slate([("NE", "BUF")], {("NE", "BUF"): "2026-12-06T18:00:00Z"}, fetch=lambda h, k: blank, emit=lambda m: None)["NE"]["nws_short_forecast"] is None
+    # a reading that already has NWS is never overwritten
+    live = _reading(wind_mph=6.0, has_precipitation=False, precipitation_band="none", nws_short_forecast="Rain", nws_precipitation_probability_pct=90.0)
+    assert fetch_weather_for_slate([("NE", "BUF")], {("NE", "BUF"): "2026-12-06T18:00:00Z"}, fetch=lambda h, k: live, emit=lambda m: None, carry_forward=lambda h, a: prior)["NE"]["nws_short_forecast"] == "Rain"
+
+
+def test_nws_pull_retries_transient_failures_before_giving_up():
+    from datetime import datetime as dt
+
+    from nfl_dfs.ingestion.weather import fetch_nws_window
+
+    class Boom(Exception):
+        pass
+
+    calls = {"n": 0}
+
+    class Sess:
+        def get(self, *a, **k):
+            calls["n"] += 1
+            raise Boom("timeout")
+
+    sleeps: list[float] = []
+    import warnings
+
+    with warnings.catch_warnings(record=True) as w:
+        warnings.simplefilter("always")
+        assert fetch_nws_window(39.1, -84.5, dt(2026, 12, 6, 18), session=Sess(), attempts=3, sleep=sleeps.append) is None
+    assert calls["n"] == 3 and len(sleeps) == 2 and any("3 attempt" in str(x.message) for x in w)  # tried 3 times, paused between, warned once at the end
