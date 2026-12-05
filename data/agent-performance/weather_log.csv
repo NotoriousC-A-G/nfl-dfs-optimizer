@@ -120,3 +120,102 @@ season,week,game_id,home,away,fetched_at,kickoff_utc,source,is_indoor,temperatur
 2026,13,JAX@CHI,CHI,JAX,2026-12-03T00:06:56Z,2026-12-06T18:00:00Z,build,False,48.1,15.05,moderate_rain,True,Rain,92,-4.7,1.0,severe
 2026,13,PHI@ARI,ARI,PHI,2026-12-03T00:06:56Z,2026-12-06T21:05:00Z,build,True,,,,,,,0.0,,none
 2026,13,WAS@TEN,TEN,WAS,2026-12-03T00:06:56Z,2026-12-06T18:00:00Z,build,False,69.1,14.8,heavy_rain,True,Showers And Thunderstorms,96,-6.26,1.5,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:15:14Z,2026-12-06T21:25:00.0000000Z,dashboard,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:15:14Z,2026-12-06T21:25:00.0000000Z,dashboard,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:15:14Z,2026-12-06T21:05:00.0000000Z,dashboard,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:15:14Z,2026-12-06T21:05:00.0000000Z,dashboard,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:15:14Z,2026-12-06T18:00:00.0000000Z,dashboard,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:15:22Z,2026-12-06T21:25:00Z,packets,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:15:22Z,2026-12-06T21:25:00Z,packets,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:15:22Z,2026-12-06T21:05:00Z,packets,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:15:22Z,2026-12-06T21:05:00Z,packets,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:15:22Z,2026-12-06T18:00:00Z,packets,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:15:39Z,2026-12-06T21:25:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:15:39Z,2026-12-06T21:25:00Z,analysts,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:15:39Z,2026-12-06T21:05:00Z,analysts,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:15:39Z,2026-12-06T21:05:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:15:39Z,2026-12-06T18:00:00Z,analysts,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:17:06Z,2026-12-06T21:25:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:17:06Z,2026-12-06T21:25:00Z,analysts,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:17:06Z,2026-12-06T21:05:00Z,analysts,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:17:06Z,2026-12-06T21:05:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:17:06Z,2026-12-06T18:00:00Z,analysts,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:17:35Z,2026-12-06T21:25:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:17:35Z,2026-12-06T21:25:00Z,analysts,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:17:35Z,2026-12-06T21:05:00Z,analysts,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:17:35Z,2026-12-06T21:05:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:17:35Z,2026-12-06T18:00:00Z,analysts,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:17:47Z,2026-12-06T21:25:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:17:47Z,2026-12-06T21:25:00Z,analysts,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:17:47Z,2026-12-06T21:05:00Z,analysts,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:17:47Z,2026-12-06T21:05:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:17:47Z,2026-12-06T18:00:00Z,analysts,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:19:07Z,2026-12-06T21:25:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:19:07Z,2026-12-06T21:25:00Z,analysts,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:19:07Z,2026-12-06T21:05:00Z,analysts,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:19:07Z,2026-12-06T21:05:00Z,analysts,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:19:07Z,2026-12-06T18:00:00Z,analysts,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:19:20Z,2026-12-06T21:25:00Z,build,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:19:20Z,2026-12-06T21:25:00Z,build,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:19:20Z,2026-12-06T21:05:00Z,build,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:19:20Z,2026-12-06T21:05:00Z,build,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:19:20Z,2026-12-06T18:00:00Z,build,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
+2026,13,DET@ATL,ATL,DET,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,True,,,,,,,0.0,,none
+2026,13,SF@NYG,NYG,SF,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,False,45.0,8.3,none,False,Partly Sunny; Mostly Cloudy,1,-0.53,,none
+2026,13,CIN@CLE,CLE,CIN,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,False,57.35,9.0,moderate_rain,True,Slight Chance Light Rain; Chance Light Rain,34,-3.79,1.0,notable
+2026,13,CAR@MIN,MIN,CAR,2026-12-05T14:23:27Z,2026-12-06T21:25:00Z,final,True,,,,,,,0.0,,none
+2026,13,BUF@NE,NE,BUF,2026-12-05T14:23:27Z,2026-12-06T21:25:00Z,final,False,39.5,5.65,none,False,Partly Sunny; Mostly Cloudy,0,-0.1,,none
+2026,13,LAC@TB,TB,LAC,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,False,77.3,4.55,none,False,Sunny,0,-0.0,,none
+2026,13,MIA@DEN,DEN,MIA,2026-12-05T14:23:27Z,2026-12-06T21:05:00Z,final,False,28.35,2.4,none,False,Chance Light Snow,54,-1.72,,notable
+2026,13,GB@NO,NO,GB,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,True,,,,,,,0.0,,none
+2026,13,JAX@CHI,CHI,JAX,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,False,49.95,11.399999999999999,moderate_rain,True,Rain,100,-4.15,1.0,severe
+2026,13,PHI@ARI,ARI,PHI,2026-12-05T14:23:27Z,2026-12-06T21:05:00Z,final,True,,,,,,,0.0,,none
+2026,13,WAS@TEN,TEN,WAS,2026-12-05T14:23:27Z,2026-12-06T18:00:00Z,final,False,71.35,13.2,none,False,Showers And Thunderstorms,93,-4.42,1.0,severe
