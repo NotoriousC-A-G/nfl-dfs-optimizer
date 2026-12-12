@@ -139,7 +139,7 @@ _WET = re.compile(r"Rain|Snow|Shower|Drizzle|Storm|Thunder", re.IGNORECASE)
 
 def parse_actual_weather(text: str | None) -> dict[str, Any]:
     """The nflverse play-by-play weather string, e.g. 'Rain Temp: 52° F, Humidity: 78%, Wind: SE 21 mph'."""
-    if not text:
+    if not isinstance(text, str) or not text:  # None, "", or a NaN float (pandas fills missing weather with NaN)
         return {"temp": None, "wind": None, "wet": None, "text": None}
     t = re.search(r"Temp: (-?\d+)", text)
     w = re.search(r"Wind: \w* ?(\d+) mph", text)

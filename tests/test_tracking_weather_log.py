@@ -94,3 +94,9 @@ def test_logging_failure_never_breaks_a_build(tmp_path):
     assert n == 0 and any("NOT kept" in m for m in msgs)
     ok = log_slate_weather({"CIN": _w()}, [("CIN", "NO"), ("MIN", "ATL")], {("CIN", "NO"): KICK}, season=2026, week=12, source="build", emit=msgs.append, path=tmp_path / "w.csv")
     assert ok == 1  # MIN@ATL has no reading/kickoff, so it is simply not logged
+
+
+def test_parse_actual_weather_handles_nan_and_none():
+    # pandas fills a missing weather string with NaN (a float), which previously crashed re.search.
+    for missing in (None, "", float("nan")):
+        assert parse_actual_weather(missing) == {"temp": None, "wind": None, "wet": None, "text": None}
