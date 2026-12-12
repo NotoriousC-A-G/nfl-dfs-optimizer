@@ -147,11 +147,15 @@ def main() -> int:
             print(f"  L{i} ${lu.total_salary:,} proj {lu.total_projected_points:.1f} [core {tc['core']} / eligible {tc['eligible']} / reach {tc['reach']}] "
                   f"stack {[nm.get(c, c) for c in var.stack]} views {list(var.views)}\n      "
                   + ", ".join(f"{p.position} {p.display_name}" + ("*" if tier_of.get(p.canonical_id) == "reach" else "") for p in lu.players))
+            bbc = sb.bring_back_costs[i - 1]
+            if bbc is not None:
+                print("      " + bbc.summary())
             flagged = [f"{p.display_name} ({unresolved_ids[p.canonical_id]})" for p in lu.players if p.canonical_id in unresolved_ids]
             if flagged:
                 print("      UNRESOLVED STATUS in this lineup: " + "; ".join(flagged))
             lineup_records.append({"views": list(var.views), "stack": list(var.stack), "note": var.note, "player_ids": [p.canonical_id for p in lu.players],
-                                   "salary": lu.total_salary, "projected": lu.total_projected_points, "tiers": tc, "unresolved_players": flagged})
+                                   "salary": lu.total_salary, "projected": lu.total_projected_points, "tiers": tc, "unresolved_players": flagged,
+                                   "bring_back_cost": asdict(bbc) if bbc is not None else None})
         for w in res.warnings:
             print(f"  warning: {w.message}")
         agents_record[out.agent_id] = {

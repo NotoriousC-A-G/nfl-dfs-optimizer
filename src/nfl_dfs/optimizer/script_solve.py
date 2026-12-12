@@ -14,7 +14,7 @@ variation's build raises `PoolBuildFailure` for the whole agent (the expert loop
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from nfl_dfs.build.evidence.contracts import EvidencePacket
 from nfl_dfs.build.pool.contracts import ExpertAgentOutput, PlayerRef, Variation
@@ -25,6 +25,7 @@ from nfl_dfs.build.pool.expand import expand_pool
 from nfl_dfs.build.thesis.contracts import GameThesis, PairSign
 from nfl_dfs.build.value.calibration import CalibrationTable
 from nfl_dfs.build.value.tail_value import conditional_multipliers, tail_values
+from nfl_dfs.optimizer.bring_back_cost import BringBackCost, price_bring_back
 from nfl_dfs.optimizer.pool_solve import PoolBuildFailure, PoolBuildResult, build_agent_lineups
 from nfl_dfs.projection.blend import PlayerProjection
 
@@ -38,6 +39,7 @@ class VariationBuild:
     result: PoolBuildResult
     variations: tuple[Variation, ...]
     pools: tuple
+    bring_back_costs: tuple = ()  # per lineup: a BringBackCost, or None when the lineup holds no bring-back (diagnostic only)
 
 
 def spend_tilt(values: dict[str, float], projections: list[PlayerProjection], spend_plan: tuple[tuple[str, str], ...]) -> dict[str, float]:
@@ -71,7 +73,7 @@ def build_agent_by_variation(
         raise PoolBuildFailure(output.agent_id, "pool_validation", "the agent has no variation (stack + views) to build a lineup for", {})
     inputs = [(p.canonical_id, p.position, p.blended_projection) for p in projections]
     avoid = list(avoid_lineups)
-    lineups, used, pools, warnings, last = [], [], [], [], None
+    lineups, used, pools, warnings, last, costs = [], [], [], [], None, []
     for i in range(n):
         var = output.variations[i % len(output.variations)]
         try:
@@ -95,6 +97,18 @@ def build_agent_by_variation(
             extra_pairs=lead_protect_pairs(universe, theses, packets, var.views),
         )
         lu = res.lineups[0]
+
+        def without_bring_back(_pool=pool, _values=values, _var=var, _avoid=list(avoid)):
+            # Diagnostic twin: the same variation, pool, values and avoid-list with every bring-back forbidden
+            strict = replace(_pool, rules=replace(_pool.rules, forbid_pass_catcher_bring_back=True, forbid_rb_bring_back=True))
+            return build_agent_lineups(
+                strict, projections, _values, n=1, opponent_of=opponent_of, game_id_by_team=game_id_by_team, pair_signs=pair_signs,
+                avoid_lineups=_avoid, min_player_difference=min_player_difference, required_ids=_var.stack,
+                require_qb_stack=any(b.mechanism == "pass_volume" for b in _var.bets) or not _var.bets,
+                extra_pairs=lead_protect_pairs(universe, theses, packets, _var.views),
+            ).lineups[0]
+
+        costs.append(price_bring_back(lu, opponent_of, without_bring_back))
         lineups.append(lu)
         used.append(var)
         pools.append(res.pool)
@@ -102,4 +116,4 @@ def build_agent_by_variation(
         warnings.extend(res.warnings)
         last = res
     merged = PoolBuildResult(output.agent_id, tuple(lineups), pools[0], last.report, tuple(warnings))
-    return VariationBuild(merged, tuple(used), tuple(pools))
+    return VariationBuild(merged, tuple(used), tuple(pools), tuple(costs))
