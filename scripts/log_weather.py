@@ -15,7 +15,7 @@ from nfl_dfs.build.evidence.weather_input import fetch_weather_for_snapshot
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 13
+WEEK = 14
 
 
 def main() -> None:
