@@ -25,7 +25,7 @@ from nfl_dfs.build.pool.expand import expand_pool
 from nfl_dfs.build.thesis.contracts import GameThesis, PairSign
 from nfl_dfs.build.value.calibration import CalibrationTable
 from nfl_dfs.build.value.tail_value import conditional_multipliers, tail_values
-from nfl_dfs.optimizer.bring_back_cost import BringBackCost, price_bring_back
+from nfl_dfs.optimizer.bring_back_cost import BringBackCost, bring_back_ids_in, price_bring_back
 from nfl_dfs.optimizer.pool_solve import PoolBuildFailure, PoolBuildResult, build_agent_lineups
 from nfl_dfs.projection.blend import PlayerProjection
 
@@ -98,17 +98,21 @@ def build_agent_by_variation(
         )
         lu = res.lineups[0]
 
-        def without_bring_back(_pool=pool, _values=values, _var=var, _avoid=list(avoid)):
+        bb_ids = set(bring_back_ids_in(lu, opponent_of))
+        declared_ids = tuple(c for c in var.stack if c in bb_ids)  # a bring-back the variation itself bet on
+        name_of = {p.canonical_id: p.display_name for p in lu.players}
+
+        def without_bring_back(_pool=pool, _values=values, _var=var, _avoid=list(avoid), _declared=declared_ids):
             # Diagnostic twin: the same variation, pool, values and avoid-list with every bring-back forbidden
             strict = replace(_pool, rules=replace(_pool.rules, forbid_pass_catcher_bring_back=True, forbid_rb_bring_back=True))
             return build_agent_lineups(
                 strict, projections, _values, n=1, opponent_of=opponent_of, game_id_by_team=game_id_by_team, pair_signs=pair_signs,
-                avoid_lineups=_avoid, min_player_difference=min_player_difference, required_ids=_var.stack,
+                avoid_lineups=_avoid, min_player_difference=min_player_difference, required_ids=tuple(c for c in _var.stack if c not in _declared),
                 require_qb_stack=any(b.mechanism == "pass_volume" for b in _var.bets) or not _var.bets,
                 extra_pairs=lead_protect_pairs(universe, theses, packets, _var.views),
             ).lineups[0]
 
-        costs.append(price_bring_back(lu, opponent_of, without_bring_back))
+        costs.append(price_bring_back(lu, opponent_of, without_bring_back, declared=tuple(name_of[c] for c in declared_ids)))
         lineups.append(lu)
         used.append(var)
         pools.append(res.pool)

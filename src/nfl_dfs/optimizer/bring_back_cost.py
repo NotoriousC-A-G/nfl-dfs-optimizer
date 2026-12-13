@@ -25,13 +25,20 @@ BUCKETS: tuple[tuple[float, str], ...] = (
 OVER_LABEL = "borderline irrational confidence"
 
 
+def _bring_back_players(lineup: Lineup, opponent_of: dict[str, str]):
+    qb_teams = {p.team for p in lineup.players if p.position == "QB"}
+    return [p for p in lineup.players
+            if p.position in ("RB", "WR", "TE") and any(opponent_of.get(t) == p.team for t in qb_teams)]
+
+
 def bring_backs_in(lineup: Lineup, opponent_of: dict[str, str]) -> tuple[str, ...]:
     """Display names of every RB/WR/TE the lineup holds from its own QB's opponent."""
-    qb_teams = {p.team for p in lineup.players if p.position == "QB"}
-    return tuple(
-        p.display_name for p in lineup.players
-        if p.position in ("RB", "WR", "TE") and any(opponent_of.get(t) == p.team for t in qb_teams)
-    )
+    return tuple(p.display_name for p in _bring_back_players(lineup, opponent_of))
+
+
+def bring_back_ids_in(lineup: Lineup, opponent_of: dict[str, str]) -> tuple[str, ...]:
+    """canonical_ids of the same players -- the twin must be free to drop any of them even when the variation DECLARED them (a bring-back bet)."""
+    return tuple(p.canonical_id for p in _bring_back_players(lineup, opponent_of))
 
 
 def bucket(points_sacrificed: float) -> str:
@@ -49,9 +56,12 @@ class BringBackCost:
     points_sacrificed: float | None  # alternative - actual (can be negative = the bring-back lineup projects HIGHER)
     label: str
     note: str = ""
+    declared: tuple[str, ...] = ()  # bring-backs the variation itself named as bets (the twin drops them from its required stack)
 
     def summary(self) -> str:
         names = ", ".join(self.bring_backs)
+        if self.declared:
+            names += f" (declared bet: {', '.join(self.declared)}; the twin drops it from the stack)"
         if self.points_sacrificed is None:
             return f"bring-back {names}: no bring-back-free twin exists ({self.note}) -- cost unknown"
         gap = f"{self.points_sacrificed:+.1f} proj pts vs the best no-bring-back twin ({self.alternative_projected:.1f})"
@@ -59,10 +69,11 @@ class BringBackCost:
 
 
 def price_bring_back(
-    lineup: Lineup, opponent_of: dict[str, str], solve_without: Callable[[], Lineup | None],
+    lineup: Lineup, opponent_of: dict[str, str], solve_without: Callable[[], Lineup | None], declared: tuple[str, ...] = (),
 ) -> BringBackCost | None:
     """None when the lineup holds no bring-back. `solve_without` re-solves the same build with every bring-back forbidden and
-    returns the lineup (or None / raises if the twin cannot be built)."""
+    returns the lineup (or None / raises if the twin cannot be built). `declared` names the bring-backs that were required bets in the
+    variation; the caller's `solve_without` is expected to have dropped them from the required stack (otherwise the twin is infeasible)."""
     held = bring_backs_in(lineup, opponent_of)
     if not held:
         return None
@@ -72,6 +83,6 @@ def price_bring_back(
     except Exception as exc:  # diagnostic only: any failure to build the twin must never break a build
         alt, note = None, str(exc)[:120]
     if alt is None:
-        return BringBackCost(held, lineup.total_projected_points, None, None, "unknown", note)
+        return BringBackCost(held, lineup.total_projected_points, None, None, "unknown", note, declared)
     cost = alt.total_projected_points - lineup.total_projected_points
-    return BringBackCost(held, lineup.total_projected_points, alt.total_projected_points, cost, bucket(cost))
+    return BringBackCost(held, lineup.total_projected_points, alt.total_projected_points, cost, bucket(cost), "", declared)
