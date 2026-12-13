@@ -49,3 +49,22 @@ def test_a_twin_that_cannot_be_built_is_reported_unknown_never_raised():
     result = price_bring_back(forced, OPP, boom)
     if result is not None:
         assert result.points_sacrificed is None and result.label == "unknown"
+
+
+def test_a_declared_bring_back_makes_the_twin_infeasible_unless_it_is_dropped_from_the_required_stack():
+    import pytest
+    from nfl_dfs.optimizer.bring_back_cost import bring_back_ids_in
+    from nfl_dfs.optimizer.pool_solve import PoolBuildFailure
+    projs = [replace(p, blended_projection=40.0) if p.canonical_id == "wr2_T2" else replace(p, blended_projection=5.0) if p.canonical_id == "qb_T2" else p for p in _projections()]
+    strict = PoolRules(min_core=0, forbid_pass_catcher_bring_back=True, forbid_rb_bring_back=True)
+    loose = _solve(projs, PoolRules(min_core=0))
+    declared = bring_back_ids_in(loose, OPP)
+    assert "wr2_T2" in declared
+    qb = next(p.canonical_id for p in loose.players if p.position == "QB")
+    required = (qb, "wr2_T2")
+    with pytest.raises(PoolBuildFailure):  # the old twin: the bet itself is required while bring-backs are forbidden
+        build_agent_lineups(_pool(projs, strict), projs, _values(projs), n=1, opponent_of=OPP, game_id_by_team=GAME, required_ids=required)
+    twin = build_agent_lineups(_pool(projs, strict), projs, _values(projs), n=1, opponent_of=OPP, game_id_by_team=GAME,
+                               required_ids=tuple(c for c in required if c not in declared)).lineups[0]
+    cost = price_bring_back(loose, OPP, lambda: twin, declared=("WR2 T2",))
+    assert cost.points_sacrificed is not None and "declared bet: WR2 T2" in cost.summary()
