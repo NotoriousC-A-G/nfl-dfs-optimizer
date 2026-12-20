@@ -53,7 +53,7 @@ from nfl_dfs.ingestion.nflverse_schedule import import_schedules
 from nfl_dfs.tracking.weather_log import read_log as read_weather_log, season_checks
 
 SEASON = 2026
-WEEK = 13
+WEEK = 14
 
 OUTPUT_PATH = "dashboard_output/postmortem.html"
 
