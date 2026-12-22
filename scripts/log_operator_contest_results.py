@@ -33,68 +33,74 @@ from nfl_dfs.storage.contest_results_store import ContestResult, save_contest_re
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 14
+WEEK = 15
 
 # (display_name, position_label, team) -- position_label is the DK roster-slot label (FLEX for
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    # Week 14 main slate (Sun 12/13), final locked rosters (hand-built; see DK GameCenter).
+    # Week 15 main slate (Sun 12/20), final locked rosters (hand-built; see DK GameCenter).
     "L1": [
-        ("Cam Ward", "QB", "TEN"),
+        ("Anthony Richardson Sr.", "QB", "IND"),
         ("Chuba Hubbard", "RB", "CAR"),
-        ("Jonathan Taylor", "RB", "IND"),
-        ("Amon-Ra St. Brown", "WR", "DET"),
+        ("Sean Tucker", "RB", "TB"),
+        ("Harrison Wallace III", "WR", "ARI"),
+        ("Tee Higgins", "WR", "CIN"),
         ("Carnell Tate", "WR", "TEN"),
-        ("Xavier Restrepo", "WR", "TEN"),
-        ("Cade Otton", "TE", "TB"),
-        ("Sione Vaki", "FLEX", "DET"),
-        ("Seahawks", "DST", "SEA"),
+        ("Isaiah Likely", "TE", "NYG"),
+        ("Kyren Williams", "FLEX", "LAR"),
+        ("Texans", "DST", "HOU"),
     ],
     "L2": [
-        ("C.J. Stroud", "QB", "HOU"),
-        ("Zach Charbonnet", "RB", "SEA"),
-        ("Kenneth Walker III", "RB", "KC"),
-        ("Nico Collins", "WR", "HOU"),
-        ("Tetairoa McMillan", "WR", "CAR"),
-        ("Xavier Restrepo", "WR", "TEN"),
-        ("David Njoku", "TE", "LAC"),
+        ("Jordan Love", "QB", "GB"),
+        ("Tyler Allgeier", "RB", "ARI"),
+        ("Sean Tucker", "RB", "TB"),
+        ("Pat Bryant", "WR", "DEN"),
+        ("Ja'Marr Chase", "WR", "CIN"),
+        ("Christian Watson", "WR", "GB"),
+        ("Kyle Pitts Sr.", "TE", "ATL"),
         ("Brock Bowers", "FLEX", "LV"),
-        ("Ravens", "DST", "BAL"),
+        ("Buccaneers", "DST", "TB"),
     ],
     "L3": [
-        ("Caleb Williams", "QB", "CHI"),
-        ("Ashton Jeanty", "RB", "LV"),
-        ("Kenneth Walker III", "RB", "KC"),
-        ("Luther Burden III", "WR", "CHI"),
-        ("Rome Odunze", "WR", "CHI"),
-        ("Pat Bryant", "WR", "DEN"),
-        ("Sam LaPorta", "TE", "DET"),
-        ("Ladd McConkey", "FLEX", "LAC"),
-        ("Falcons", "DST", "ATL"),
+        ("Shedeur Sanders", "QB", "CLE"),
+        ("Raheim Sanders", "RB", "CLE"),
+        ("Jonathan Taylor", "RB", "IND"),
+        ("KC Concepcion Jr.", "WR", "CLE"),
+        ("CeeDee Lamb", "WR", "DAL"),
+        ("Malik Nabers", "WR", "NYG"),
+        ("Tommy Tremble", "TE", "CAR"),
+        ("Konata Mumpfield", "FLEX", "LAR"),
+        ("Texans", "DST", "HOU"),
     ],
 }
 
 # (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), from the DK
-# contest-entry-history export + GameCenter screenshots. 6 cashed ($145). Scores: L1 191.74, L2 105.86, L3 109.98.
+# contest-entry-history export + GameCenter screenshots. 22 entries, 8 cashed ($130 on $163 fees). Scores: L1 134.70, L2 169.80, L3 98.32.
+# The 3 $750 Singleback entries (155.90/138.28/103.22) were Chris's non-official variants and are deliberately NOT logged here.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
-    ("L2", "$2K T-MOBILE LIGHTENING DRIVE FOOTBALL TAKEOVER", 45923, 250, 2000.0, 39671, 105.86, 0.0),
-    ("L3", "NFL $10K HUDDLE [SINGLE ENTRY]", 2378, 544, 10000.0, 2060, 109.98, 0.0),
-    ("L2", "NFL $125K FAIR CATCH [SINGLE ENTRY]", 12254, 2563, 125000.0, 11148, 105.86, 0.0),
-    ("L1", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 117647, 24400, 2500000.0, 3460, 191.74, 60.0),
-    ("L2", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 117647, 24400, 2500000.0, 104606, 105.86, 0.0),
-    ("L3", "NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]", 117647, 24400, 2500000.0, 100914, 109.98, 0.0),
-    ("L2", "NFL $25K HUDDLE [SINGLE ENTRY]", 5945, 1245, 25000.0, 5373, 105.86, 0.0),
-    ("L1", "NFL $450K PLAY-ACTION [20 ENTRY MAX]", 178359, 46370, 450000.0, 4456, 191.74, 9.0),
-    ("L2", "NFL $450K PLAY-ACTION [20 ENTRY MAX]", 178359, 46370, 450000.0, 155767, 105.86, 0.0),
-    ("L3", "NFL $450K PLAY-ACTION [20 ENTRY MAX]", 178359, 46370, 450000.0, 149800, 109.98, 0.0),
-    ("L1", "NFL $50K FAIR CATCH [SINGLE ENTRY]", 4901, 1046, 50000.0, 148, 191.74, 40.0),
-    ("L3", "NFL $50K FAIR CATCH [SINGLE ENTRY]", 4901, 1046, 50000.0, 4321, 109.98, 0.0),
-    ("L1", "NFL $5K PYLON [SINGLE ENTRY]", 1981, 500, 5000.0, 56, 191.74, 12.0),
-    ("L1", "NFL $60K HUDDLE [SINGLE ENTRY]", 14268, 2870, 60000.0, 407, 191.74, 20.0),
-    ("L1", "NFL $80K FIRST DOWN [20 ENTRY MAX]", 95124, 25666, 80000.0, 2436, 191.74, 4.0),
-    ("L2", "NFL $80K FIRST DOWN [20 ENTRY MAX]", 95124, 25666, 80000.0, 82888, 105.86, 0.0),
-    ("L3", "NFL $80K FIRST DOWN [20 ENTRY MAX]", 95124, 25666, 80000.0, 79550, 109.98, 0.0),
+    ('L1', 'NFL $125K FAIR CATCH [SINGLE ENTRY]', 12254, 2563, 125000.0, 6017, 134.7, 0.0),
+    ('L1', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 52551, 134.7, 0.0),
+    ('L2', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 6833, 169.8, 50.0),
+    ('L3', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 107479, 98.32, 0.0),
+    ('L2', 'NFL $10K PYLON [SINGLE ENTRY]', 3963, 1018, 10000.0, 271, 169.8, 6.0),
+    ('L1', 'NFL $20K PYLON [SINGLE ENTRY]', 7927, 2011, 20000.0, 3741, 134.7, 0.0),
+    ('L1', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 3889, 134.7, 0.0),
+    ('L2', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 582, 169.8, 6.0),
+    ('L3', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 7379, 98.32, 0.0),
+    ('L2', 'NFL $25K HUDDLE [SINGLE ENTRY]', 5945, 1245, 25000.0, 411, 169.8, 15.0),
+    ('L1', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 73647, 134.7, 0.0),
+    ('L2', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 9328, 169.8, 8.0),
+    ('L3', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 160092, 98.32, 0.0),
+    ('L1', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 52428, 134.7, 0.0),
+    ('L2', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 6797, 169.8, 12.0),
+    ('L3', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 108380, 98.32, 0.0),
+    ('L2', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 312, 169.8, 30.0),
+    ('L3', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 4592, 98.32, 0.0),
+    ('L1', 'NFL $60K HUDDLE [SINGLE ENTRY]', 14268, 2870, 60000.0, 6781, 134.7, 0.0),
+    ('L1', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 41098, 134.7, 0.0),
+    ('L2', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 5431, 169.8, 3.0),
+    ('L3', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 86085, 98.32, 0.0),
 ]
 
 
