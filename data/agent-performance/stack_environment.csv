@@ -1,0 +1,95 @@
+season,week,agent_id,strategy_name,stack_team,stack_size,opp_team,stack_implied_total,opp_implied_total,game_implied_total,game_total_rank,n_games,analyst_p_total_up,analyst_p_total_big_up,analyst_top_branch,source
+2026,3,operator,L1,,2,,,,,,13,,,,reconstructed
+2026,3,operator,L2,,2,,,,,,13,,,,reconstructed
+2026,3,operator,L3,SF,3,ARI,28.0,20.5,48.5,3,13,,,,reconstructed
+2026,3,chalk_anchor,Chalk Anchor,,2,,,,,,13,,,,reconstructed
+2026,4,operator,L2,,2,,,,,,12,,,,reconstructed
+2026,4,operator,L1,JAX,3,CIN,24.5,27.0,51.5,1,12,,,,reconstructed
+2026,4,operator,L3,,2,,,,,,12,,,,reconstructed
+2026,4,chalk_anchor,Chalk Anchor,SF,3,DEN,25.75,22.75,48.5,3,12,,,,reconstructed
+2026,5,operator,L1,GB,3,CHI,22.5,24.0,46.5,2,11,0.5544,0,b3 55%: GB's protection holds and its fast-paced passing game keeps pace or leads; CHI cannot settle into its run-out mode and has to throw more than its usual run-first lean.,reconstructed
+2026,5,operator,L2,,2,,,,,,11,,,,reconstructed
+2026,5,operator,L3,,2,,,,,,11,,,,reconstructed
+2026,5,shootout_stack,Shootout Stack,SF,3,SEA,21.75,24.75,46.5,2,11,0.252,0.252,b3 47%: SF's line holds and SEA can't stretch the field: SF's efficient offense controls the game and runs CMC late.,reconstructed
+2026,5,contrarian_game,Contrarian Game,GB,3,CHI,22.5,24.0,46.5,2,11,0.5544,0,b3 55%: GB's protection holds and its fast-paced passing game keeps pace or leads; CHI cannot settle into its run-out mode and has to throw more than its usual run-first lean.,reconstructed
+2026,5,chalk_pivot,Chalk Pivot,DET,3,ARI,30.0,24.5,54.5,1,11,0.315,0.2205,"b3 41%: ARI keeps it close: clean pocket for ARI, DET's passing is ordinary; a tighter, run-balanced game where ARI's backs stay involved.",reconstructed
+2026,5,short_field,Short Field,CIN,3,MIA,25.75,18.75,44.5,5,11,0.4315,0.4315,"b3 43%: MIA protection holds, the game stays within one score and CIN keeps passing; the most pass-volume-friendly script.",reconstructed
+2026,5,volume_anchor,Volume Anchor,MIN,4,NO,22.0,19.5,41.5,6,11,0.225,0.225,"b3 46%: Neither extreme: protection holds well enough but MIN's slow, run-first style keeps NO below its usual play count -- a close, moderate game near the line.",reconstructed
+2026,5,chalk_anchor,Chalk Anchor,CHI,3,GB,24.0,22.5,46.5,2,11,0.5544,0,b3 55%: GB's protection holds and its fast-paced passing game keeps pace or leads; CHI cannot settle into its run-out mode and has to throw more than its usual run-first lean.,reconstructed
+2026,6,operator,L1,,2,,,,,,10,,,,reconstructed
+2026,6,operator,L2,,2,,,,,,10,,,,reconstructed
+2026,6,operator,L3,,2,,,,,,10,,,,reconstructed
+2026,6,shootout_stack,Shootout Stack,BUF,4,LV,29.5,24.0,53.5,1,10,0.27,0.27,"b3 44%: Modal game: BUF's passing offense is clean and efficient, LV's rushing is inefficient, and Buffalo wins by roughly the spread.",reconstructed
+2026,6,contrarian_game,Contrarian Game,NE,4,NYJ,25.5,18.0,43.5,6,10,0.504,0,"b2 50%: NYJ protection holds up well enough, but NE still leads into the fourth through its passing efficiency and game script.",reconstructed
+2026,6,chalk_pivot,Chalk Pivot,ARI,3,LAR,19.5,32.0,51.5,3,10,0.4275,0.4275,"b1 47%: The expected script: LAR leads at the half and ARI keeps Brissett clean enough to throw from behind, giving a LAR-controlled game with ARI passing volume.",reconstructed
+2026,6,short_field,Short Field,,2,,,,,,10,,,,reconstructed
+2026,6,volume_anchor,Volume Anchor,NO,3,NYG,24.0,22.5,46.5,4,10,0.2025,0.2025,b1 25%: NYG runs effectively but NO holds the lead into Q4; NYG is pushed to pass late while NO leans on its backs.,reconstructed
+2026,6,chalk_anchor,Chalk Anchor,ATL,3,CHI,25.5,27.0,52.5,2,10,0.4725,0.4725,b3 47%: ATL's run game stalls but Penix stays clean; ATL must throw and the passing game absorbs volume.,reconstructed
+2026,7,operator,L1,GB,3,DET,26.0,29.5,55.5,1,10,0.27,0.27,"b3 39%: Grinding, close game: neither side takes a late lead with big plays; modest volume.",reconstructed
+2026,7,operator,L2,HOU,3,NYG,26.5,16.0,42.5,6,10,0.72,0,"b2 54%: NYG protects well enough and HOU still leads late: the most likely script, with NYG pushed to pass in the second half.",reconstructed
+2026,7,operator,L3,,2,,,,,,10,,,,reconstructed
+2026,7,shootout_stack,Shootout Stack,SF,4,ATL,26.5,24.0,50.5,2,10,0.72,0.396,"b2 40%: ATL protects adequately, SF leads late: the highest-scoring path, SF's elite pass efficiency plus ATL's explosive passing keep the total moving.",reconstructed
+2026,7,contrarian_game,Contrarian Game,CIN,3,BAL,24.75,21.75,46.5,4,10,0.36,0.36,"b3 32%: CIN leads at the start of Q4 by methodical drives rather than chunk plays; a controlled, middling-total win with CIN rushing in the second half.",reconstructed
+2026,7,chalk_pivot,Chalk Pivot,SF,3,ATL,26.5,24.0,50.5,2,10,0.72,0.396,"b2 40%: ATL protects adequately, SF leads late: the highest-scoring path, SF's elite pass efficiency plus ATL's explosive passing keep the total moving.",reconstructed
+2026,7,short_field,Short Field,HOU,5,NYG,26.5,16.0,42.5,6,10,0.72,0,"b2 54%: NYG protects well enough and HOU still leads late: the most likely script, with NYG pushed to pass in the second half.",reconstructed
+2026,7,volume_anchor,Volume Anchor,NYJ,4,MIA,21.5,18.0,39.5,9,10,0.288,0,b1 43%: Jets control the game with clean pass protection against a weak rush and lead through the fourth.,reconstructed
+2026,7,chalk_anchor,Chalk Anchor,,2,,,,,,10,,,,reconstructed
+2026,8,operator,L1,,2,,,,,,11,,,,reconstructed
+2026,8,operator,L2,,2,,,,,,11,,,,reconstructed
+2026,8,operator,L3,,2,,,,,,11,,,,reconstructed
+2026,8,shootout_stack,Shootout Stack,,2,,,,,,11,,,,reconstructed
+2026,8,contrarian_game,Contrarian Game,BUF,4,BAL,28.75,25.75,54.5,1,11,0.225,0.225,"b2 39%: BUF leads into Q4 through methodical drives and the run game, not chunk plays; the game stays lower scoring than the 54.5 total.",reconstructed
+2026,8,chalk_pivot,Chalk Pivot,CIN,5,TEN,30.0,16.5,46.5,3,11,0.144,0,"b1 58%: Base case: clean pocket, CIN pass-first offense builds the lead, Brown closes, TEN trails and drops back.",reconstructed
+2026,8,short_field,Short Field,NE,3,MIA,24.25,17.25,41.5,9,11,0.27,0,b2 42%: Standard script: MIA protection holds adequately but NE still leads entering Q4 on its passing efficiency.,reconstructed
+2026,8,volume_anchor,Volume Anchor,NE,4,MIA,24.25,17.25,41.5,9,11,0.27,0,b2 42%: Standard script: MIA protection holds adequately but NE still leads entering Q4 on its passing efficiency.,reconstructed
+2026,8,chalk_anchor,Chalk Anchor,CIN,3,TEN,30.0,16.5,46.5,3,11,0.144,0,"b1 58%: Base case: clean pocket, CIN pass-first offense builds the lead, Brown closes, TEN trails and drops back.",reconstructed
+2026,9,operator,L1,,2,,,,,,11,,,,reconstructed
+2026,9,operator,L2,,2,,,,,,11,,,,reconstructed
+2026,9,operator,L3,SF,3,LV,30.5,21.0,51.5,1,11,0.6454,0.1646,b1 42%: SF leads into Q4 but keeps throwing to Kittle and the secondary receivers; the lead is built through the air and LV answers at its fast pace.,reconstructed
+2026,9,shootout_stack,Shootout Stack,SF,3,LV,30.5,21.0,51.5,1,11,0.6454,0.1646,b1 42%: SF leads into Q4 but keeps throwing to Kittle and the secondary receivers; the lead is built through the air and LV answers at its fast pace.,reconstructed
+2026,9,contrarian_game,Contrarian Game,GB,3,NE,20.75,23.75,44.5,6,11,0.252,0.252,b1 38%: NE leads late but GB's pass game stays reasonably clean and keeps it close.,reconstructed
+2026,9,chalk_pivot,Chalk Pivot,LV,3,SF,21.0,30.5,51.5,1,11,0.6454,0.1646,b1 42%: SF leads into Q4 but keeps throwing to Kittle and the secondary receivers; the lead is built through the air and LV answers at its fast pace.,reconstructed
+2026,9,short_field,Short Field,DAL,3,IND,28.0,23.5,51.5,1,11,0.36,0.36,b3 30%: DAL leads on the strength of the run game and field position without a big passing day; a lower-scoring DAL win where Williams matters more than the passing stack.,reconstructed
+2026,9,volume_anchor,Volume Anchor,PHI,3,NYG,17.75,20.75,38.5,11,11,0,0,"b3 35%: Both offenses grind: PHI protects, NYG's run game does not take off, and the game stays a short-total slog that PHI can hang around in.",reconstructed
+2026,9,chalk_anchor,Chalk Anchor,,2,,,,,,11,,,,reconstructed
+2026,11,operator,L1,CHI,3,NO,29.5,18.0,47.5,3,10,0.3938,0.1688,b1 51%: CHI leads and NO's line holds; NO moves the ball without big plays and CHI wins on a stable script.,reconstructed
+2026,11,operator,L2,DEN,3,LV,25.5,15.0,40.5,8,10,0.36,0.36,"b2 40%: DEN leads, slow short game: the standard favorite script with a capped play count.",reconstructed
+2026,11,operator,L3,KC,3,ARI,28.0,12.5,40.5,8,10,0.585,0,"b3 41%: ARI's line holds and KC keeps passing: the pass-heavy, higher-possession outcome.",reconstructed
+2026,12,operator,TG-L1,CHI,4,,,,,,9,,,,reconstructed
+2026,12,operator,TG-L2,PHI,3,,,,,,9,,,,reconstructed
+2026,12,operator,L1,CIN,3,NO,29.0,19.5,48.5,1,9,0.63,0.1742,b2 46%: NO's line holds up but CIN's passing offense still leads into Q4.,reconstructed
+2026,12,operator,L2,WAS,3,ARI,24.0,17.5,41.5,4,9,0.675,0,"b3 44%: The base case: WAS leads at the start of Q4, ARI's pocket mostly holds, but the Cardinals' lack of explosive plays keeps points down while Washington's passing game works against a poor pass defense.",reconstructed
+2026,12,operator,L3,,2,,,,,,9,,,,reconstructed
+2026,12,shootout_stack,Shootout Stack,JAX,3,TEN,31.25,17.25,48.5,1,9,0.1575,0,"b3 47%: JAX leads and runs the clock, TEN's offense stays upright but is behind; the modal script.",reconstructed
+2026,12,contrarian_game,Contrarian Game,WAS,3,ARI,24.0,17.5,41.5,4,9,0.675,0,"b3 44%: The base case: WAS leads at the start of Q4, ARI's pocket mostly holds, but the Cardinals' lack of explosive plays keeps points down while Washington's passing game works against a poor pass defense.",reconstructed
+2026,12,chalk_pivot,Chalk Pivot,JAX,4,TEN,31.25,17.25,48.5,1,9,0.1575,0,"b3 47%: JAX leads and runs the clock, TEN's offense stays upright but is behind; the modal script.",reconstructed
+2026,12,short_field,Short Field,CIN,4,NO,29.0,19.5,48.5,1,9,0.63,0.1742,b2 46%: NO's line holds up but CIN's passing offense still leads into Q4.,reconstructed
+2026,12,volume_anchor,Volume Anchor,MIN,3,ATL,24.0,17.5,41.5,4,9,0.2025,0,"b3 47%: The base script: neither side's strength wins cleanly; ATL's run game is contained, protection holds but offense stalls, and MIN grinds through Jefferson and the backs.",reconstructed
+2026,12,chalk_anchor,Chalk Anchor,JAX,3,TEN,31.25,17.25,48.5,1,9,0.1575,0,"b3 47%: JAX leads and runs the clock, TEN's offense stays upright but is behind; the modal script.",reconstructed
+2026,13,operator,L1,,2,,,,,,11,,,,reconstructed
+2026,13,operator,L2,,2,,,,,,11,,,,reconstructed
+2026,13,operator,L3,,2,,,,,,11,,,,reconstructed
+2026,13,shootout_stack,Shootout Stack,,2,,,,,,11,,,,reconstructed
+2026,13,contrarian_game,Contrarian Game,CAR,3,MIN,18.75,25.75,44.5,3,11,0.675,0.4204,b1 42%: MIN leads late but CAR's line holds up well enough to keep CAR's passing game moving.,reconstructed
+2026,13,chalk_pivot,Chalk Pivot,,2,,,,,,11,,,,reconstructed
+2026,13,short_field,Short Field,NYG,4,SF,20.25,27.25,47.5,2,11,0.675,0,b2 44%: NYG protects the passer adequately but SF still leads into Q4: the modal path where SF's efficiency wins and NYG chases.,reconstructed
+2026,13,volume_anchor,Volume Anchor,SF,3,NYG,27.25,20.25,47.5,2,11,0.675,0,b2 44%: NYG protects the passer adequately but SF still leads into Q4: the modal path where SF's efficiency wins and NYG chases.,reconstructed
+2026,13,chalk_anchor,Chalk Anchor,,2,,,,,,11,,,,reconstructed
+2026,14,operator,L1,TEN,3,DET,22.0,31.5,53.5,1,12,0.225,0.0675,b1 47%: DET leads into Q4 while Ward is kept mostly clean; TEN scores through short throws and DET's pass offense exploits the league's worst pass defense by EPA allowed.,reconstructed
+2026,14,operator,L2,,2,,,,,,12,,,,reconstructed
+2026,14,operator,L3,CHI,3,MIA,28.0,11.5,39.5,10,12,0.4387,0,"b3 44%: Neither CHI run volume nor MIA sacks materialize: a closer, slower game than the 16.5-point line implies.",reconstructed
+2026,14,shootout_stack,Shootout Stack,CIN,3,KC,23.5,26.0,49.5,2,12,0.3038,0.3038,b3 37%: Few pressures and KC holds the lead entering Q4; both offenses move but KC controls the second half.,reconstructed
+2026,14,contrarian_game,Contrarian Game,SF,3,LAR,26.0,20.5,46.5,3,12,0.4905,0.0945,b1 41%: SF leads into Q4 and LAR's run game is stuffed by a stingy SF run defense; LAR is forced to throw while SF leans on McCaffrey late.,reconstructed
+2026,14,chalk_pivot,Chalk Pivot,DET,3,TEN,31.5,22.0,53.5,1,12,0.225,0.0675,b1 47%: DET leads into Q4 while Ward is kept mostly clean; TEN scores through short throws and DET's pass offense exploits the league's worst pass defense by EPA allowed.,reconstructed
+2026,14,short_field,Short Field,DET,4,TEN,31.5,22.0,53.5,1,12,0.225,0.0675,b1 47%: DET leads into Q4 while Ward is kept mostly clean; TEN scores through short throws and DET's pass offense exploits the league's worst pass defense by EPA allowed.,reconstructed
+2026,14,volume_anchor,Volume Anchor,LAC,5,LV,20.25,23.25,43.5,6,12,0.63,0,b2 36%: LAC protects adequately but LV still leads entering Q4 behind steady Jeanty usage and efficient passing against a poor LAC pass defense.,reconstructed
+2026,14,chalk_anchor,Chalk Anchor,,2,,,,,,12,,,,reconstructed
+2026,15,operator,L1,,1,,,,,,11,,,,reconstructed
+2026,15,operator,L2,,2,,,,,,11,,,,reconstructed
+2026,15,operator,L3,CLE,3,NYG,19.25,22.25,41.5,9,11,0.288,0,"b2 43%: Cleveland's protection holds and New York leads: the modal path, a Giants grind with a Browns catch-up passing attack.",reconstructed
+2026,15,shootout_stack,Shootout Stack,CAR,3,CIN,26.25,29.25,55.5,1,11,0.27,0.27,b3 41%: Neither a lead-protecting run script nor a CAR snap surge; a middling-volume game where CIN's slower pace sets the tempo.,reconstructed
+2026,15,contrarian_game,Contrarian Game,DAL,3,LAR,24.0,27.5,51.5,2,11,0.585,0,b3 44%: LAR's run game is held in check and DAL's pass offense is clean: DAL stays in the game with a pass-heavy approach.,reconstructed
+2026,15,chalk_pivot,Chalk Pivot,CAR,3,CIN,26.25,29.25,55.5,1,11,0.27,0.27,b3 41%: Neither a lead-protecting run script nor a CAR snap surge; a middling-volume game where CIN's slower pace sets the tempo.,reconstructed
+2026,15,short_field,Short Field,TB,4,NO,25.0,18.5,43.5,5,11,0.4905,0.396,"b1 41%: TB leads into Q4 but mostly through defense and field position, not rushing efficiency.",reconstructed
+2026,15,volume_anchor,Volume Anchor,DEN,3,LV,26.0,19.5,45.5,4,11,0.2675,0,"b2 45%: LV protection holds up, DEN still leads into Q4 on a run-first script.",reconstructed
+2026,15,chalk_anchor,Chalk Anchor,IND,3,TEN,22.5,24.0,46.5,3,11,0.36,0.36,"b0 30%: TEN leads late and the game stays short: a run-weighted, low-possession grind.",reconstructed

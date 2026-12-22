@@ -47,6 +47,8 @@ from nfl_dfs.tracking.postmortem.redesign_outcomes import score_redesign_lineups
 from nfl_dfs.tracking.postmortem.replay import run_postmortem
 from nfl_dfs.tracking.postmortem_renderer import render_postmortem_html
 from nfl_dfs.tracking.season_record import compute_season_records
+from nfl_dfs.storage.stack_environment_store import save_stack_environments
+from nfl_dfs.tracking.stack_environment import build_stack_environment_rows
 from nfl_dfs.build.evidence.metrics import team_game_metrics
 from nfl_dfs.tracking.learning import assemble as assemble_learning, read_adjustments
 from nfl_dfs.ingestion.nflverse_schedule import import_schedules
@@ -92,6 +94,11 @@ def main() -> None:
         if chalk_anchor_row is not None:
             save_agent_results([chalk_anchor_row])
             print("Logged Chalk Anchor to agent_results.csv (idempotent).")
+
+    if snapshot_for_log is not None:  # idempotent safety net: build-time rows already logged are never overwritten
+        week_rows = [x for x in read_agent_results() if x.season == SEASON and x.week == WEEK]
+        save_stack_environments(build_stack_environment_rows(week_rows, snapshot_for_log["player_pool"], source="reconstructed", theses=(artifact or {}).get("theses")))
+        print(f"Checked stack_environment.csv for {len(week_rows)} lineup(s) (idempotent).")
 
     backfill = score_and_backfill_agent_results(SEASON, WEEK, weekly=weekly, pbp=pbp)
     backfilled_count = sum(1 for r in backfill.scored if r.total_dk_score is not None)

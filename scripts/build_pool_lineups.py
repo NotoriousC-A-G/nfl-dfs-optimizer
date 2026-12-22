@@ -41,6 +41,9 @@ from nfl_dfs.build.value.opportunity_points import PASS_THROUGH, PointsPerOpport
 from nfl_dfs.optimizer.script_solve import build_agent_by_variation
 from nfl_dfs.projection.blend import PlayerProjection
 from nfl_dfs.storage.build_artifact_store import save_build_artifact
+from nfl_dfs.storage.stack_environment_store import save_stack_environments
+from nfl_dfs.tracking.redesign_agent_log import build_chalk_anchor_row, build_redesign_agent_rows
+from nfl_dfs.tracking.stack_environment import build_stack_environment_rows
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 from scripts.live_integration_check_dashboard import SEASON, WEEK
 from scripts.run_llm_stages import ANALYST_FRESHNESS, MODEL_ID, _freshness
@@ -166,7 +169,7 @@ def main() -> int:
             "pools_used": [[(e.canonical_id, e.tier, e.reason) for e in p.entries if e.tier != "exclude"] for p in sb.pools],
             "lineups": lineup_records, "warnings": [w.message for w in res.warnings],
         }
-    path = save_build_artifact(SEASON, WEEK, {
+    record = {
         "snapshot_timestamp": snapshot.get("timestamp"), "snapshot_filename": snapshot.get("snapshot_filename"), "model": MODEL_ID,
         "availability_decisions": [asdict(d) for d in availability],
         "opportunity_adjustments": {k: asdict(a) for k, a in adjustments.items()},
@@ -174,7 +177,16 @@ def main() -> int:
         "weather": {gid: pk.weather for gid, pk in packets.items()},  # what the analysts were given, for the dashboard + postmortem
         "expert": {"unavailable": dict(expert.unavailable), "portfolio_notes": expert.portfolio_notes},
         "agents": agents_record, "exit_code": exit_code,
-    })
+    }
+    path = save_build_artifact(SEASON, WEEK, record)
+    # Log each lineup's primary stack and its pre-game environment (Vegas implied totals + the analysts' own read of that game) NOW,
+    # while the lines and theses are the ones the lineup was built against. Idempotent: a later reconstruction never overwrites this.
+    env_rows = build_stack_environment_rows(build_redesign_agent_rows(record, snapshot["player_pool"], SEASON, WEEK), snapshot["player_pool"], source="build", theses=record["theses"])
+    chalk_row = build_chalk_anchor_row(snapshot, SEASON, WEEK)
+    if chalk_row is not None:
+        env_rows += build_stack_environment_rows([chalk_row], snapshot["player_pool"], source="build", theses=record["theses"])
+    save_stack_environments(env_rows)
+    print(f"Logged {len(env_rows)} lineup stack environment(s) to stack_environment.csv (idempotent).")
     print(f"\nWrote the build record (theses, pools, lineups, failures) to {path}")
     print("REMINDER: run scripts/log_rygl_calls.py (and add any hand calls to OPERATOR_CALLS) BEFORE kickoff so the call ledger stays prospective.")
     try:  # the dashboard script runs BEFORE the build, so the "Build lineups" tab is filled here
