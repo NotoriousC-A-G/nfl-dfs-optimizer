@@ -53,7 +53,7 @@ def test_team_game_metrics_match_hand_computed_values():
     assert h["rush_epa"] == pytest.approx((0.5 - 0.5 + 0.0) / 3)
     assert h["total_plays"] == 7
     assert h["rush_attempts_leading"] == 3  # plays 5, 6 (Q3) and 7 (Q4) are all rushes with a 4+ point lead
-    assert h["lead_at_q4"] == 1.0 and h["lead_at_q3_start"] == 1.0
+    assert h["lead_at_q4"] == 1.0 and h["lead_at_q3_start"] == 1.0 and h["lead_at_end"] == 1.0  # 14-7 at the end too
     a = tg[tg["team"] == "AWY"].iloc[0]
     assert a["lead_at_q4"] == 0.0 and a["sack_rate"] == 0.0
 
@@ -435,3 +435,29 @@ def test_a_listed_player_with_no_projection_is_not_a_candidate_to_inherit_or_to_
     p = build_evidence_packets(pool, _sp(), None, season=2026, week=5, opportunity=opp)["BBB@AAA"]
     mine = {x.canonical_id: x for x in p.players}
     assert "AAA_ir" not in mine and not any("is back" in (x.opportunity_note or "") for x in p.players)  # ...but the packet does not hand him a role
+
+
+def test_lead_at_end_sees_a_fourth_quarter_flip_that_lead_at_q4_cannot():
+    pbp = _pbp()
+    flipped = pbp.copy()
+    flipped.loc[flipped["play_id"] == 9, ["total_home_score", "total_away_score"]] = [14, 21]  # AWY scores 14 late, wins 21-14
+    tg = team_game_metrics(flipped).set_index("team")
+    assert tg.loc["HOM", "lead_at_q4"] == 1.0 and tg.loc["HOM", "lead_at_end"] == 0.0  # led entering Q4, lost
+    assert tg.loc["AWY", "lead_at_q4"] == 0.0 and tg.loc["AWY", "lead_at_end"] == 1.0
+
+
+def test_lead_at_end_prefers_the_final_score_columns_and_a_tie_is_not_a_lead():
+    pbp = _pbp()
+    pbp["home_score"], pbp["away_score"] = 17, 17
+    tg = team_game_metrics(pbp).set_index("team")
+    assert tg.loc["HOM", "lead_at_end"] == 0.0 and tg.loc["AWY", "lead_at_end"] == 0.0
+    pbp["home_score"], pbp["away_score"] = float("nan"), float("nan")  # unfinished game: unresolved, not a guess
+    tg = team_game_metrics(pbp).set_index("team")
+    assert pd.isna(tg.loc["HOM", "lead_at_end"])
+
+
+def test_lead_at_end_anchor_is_the_win_probability():
+    assert lead_anchor("lead_at_end", 0.0) == pytest.approx(0.5)
+    assert lead_anchor("lead_at_end", 7.0) == pytest.approx(favorite_win_probability(7.0))
+    assert lead_anchor("lead_at_end", 7.0) > lead_anchor("lead_at_q4", 7.0) > lead_anchor("lead_at_q3_start", 7.0)  # a favorite's edge firms up as the game is played
+    assert lead_anchor("lead_at_end", 40.0) == 0.95

@@ -32,6 +32,7 @@ PROXY_METRICS: frozenset[str] = frozenset(
         "pass_rate_over_expected",
         "lead_at_q4",
         "lead_at_q3_start",
+        "lead_at_end",
         "pace_seconds_per_play",
         "total_plays",
         "rush_epa",

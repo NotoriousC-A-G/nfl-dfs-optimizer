@@ -39,7 +39,7 @@ RATE_PARTS: dict[str, tuple[str, str]] = {
     "pace_seconds_per_play": ("pace_sum", "pace_n"),
 }
 SUM_METRICS = ("total_plays", "rush_attempts_leading", "combined_pass_attempts")  # per-game averages
-FLAG_METRICS = ("lead_at_q3_start", "lead_at_q4")  # share of games
+FLAG_METRICS = ("lead_at_q3_start", "lead_at_q4", "lead_at_end")  # share of games
 DEFENSE_METRICS_ALL = ("def_sack_rate", "def_qb_hit_rate", "def_pass_epa", "def_rush_epa", "def_takeaway_rate")
 OFFENSE_METRICS = tuple(m for m in RATE_PARTS if m not in DEFENSE_METRICS_ALL) + SUM_METRICS + FLAG_METRICS
 DEFENSE_METRICS = DEFENSE_METRICS_ALL
@@ -113,6 +113,7 @@ def team_game_metrics(pbp: pd.DataFrame, *, season_type: str | None = "REG") -> 
             out[metric] = out[num] / out[den].replace(0, np.nan)
     out["lead_at_q3_start"] = np.nan
     out["lead_at_q4"] = np.nan
+    out["lead_at_end"] = np.nan
     first = df.sort_values("play_id")
     for qtr, col in ((3, "lead_at_q3_start"), (4, "lead_at_q4")):
         starts = first[first["qtr"] == qtr].groupby("game_id").first()
@@ -121,6 +122,22 @@ def team_game_metrics(pbp: pd.DataFrame, *, season_type: str | None = "REG") -> 
             mask = out["game_id"] == game_id
             home = out.loc[mask, "team"] == r["home_team"]
             out.loc[mask, col] = np.where(home, margin > 0, margin < 0).astype(float)
+    # Led at the END of the game (won outright; a tie is "did not lead"): a Q4-start lead can still flip, which is
+    # exactly what the thesis scenarios could not see (CLE led 10-7 entering Q4 of wk15 CLE@NYG and lost 13-21).
+    # Final score from the game's own final-score columns when present, else its last play's running score.
+    scored = pbp if season_type is None else pbp[pbp["season_type"] == season_type]
+    if {"home_score", "away_score"} <= set(scored.columns):
+        finals = scored.groupby("game_id").agg(h=("home_score", "max"), a=("away_score", "max"), home=("home_team", "first"))
+    else:
+        last = scored.sort_values("play_id").groupby("game_id").last()
+        finals = last.rename(columns={"total_home_score": "h", "total_away_score": "a", "home_team": "home"})[["h", "a", "home"]]
+    for game_id, r in finals.iterrows():
+        if pd.isna(r["h"]) or pd.isna(r["a"]):
+            continue
+        margin = r["h"] - r["a"]
+        mask = out["game_id"] == game_id
+        home = out.loc[mask, "team"] == r["home"]
+        out.loc[mask, "lead_at_end"] = np.where(home, margin > 0, margin < 0).astype(float)
     # play-by-play spells the Rams "LA"; the rest of the pipeline (DK, the slate snapshot) says "LAR".
     # Normalize at the very end so every internal comparison above used one consistent (raw) code set.
     out["team"] = out["team"].map(lambda t: normalize_team("nflverse_schedule", t) or t)
