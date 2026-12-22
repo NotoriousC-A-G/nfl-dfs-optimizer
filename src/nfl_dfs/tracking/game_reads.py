@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 import pandas as pd
 
-LEAD_METRICS = ("lead_at_q4", "lead_at_q3_start")  # game-script questions; everything else is a matchup-event question
+LEAD_METRICS = ("lead_at_q4", "lead_at_q3_start", "lead_at_end")  # game-script questions; everything else is a matchup-event question
 
 
 @dataclass(frozen=True)

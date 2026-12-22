@@ -53,7 +53,7 @@ def anchor_menu(packet: EvidencePacket, league_value_fn: Callable[[str], np.ndar
     other = packet.away if packet.lines.favorite == packet.home else packet.home
     spreads[other] = -packet.lines.abs_spread
     for team in (packet.away, packet.home):
-        for metric in ("lead_at_q3_start", "lead_at_q4"):
+        for metric in ("lead_at_q3_start", "lead_at_q4", "lead_at_end"):
             p = lead_anchor(metric, spreads[team])
             lines.append(f"| {metric} (source_field units.{team}.{metric}, threshold 0.5) | 0.5 | {p:.2f} (team led) | {1 - p:.2f} (team did not lead) |")
     return "\n".join(lines)
@@ -118,8 +118,10 @@ METRIC GLOSSARY (all season-to-date, pooled; `n` in the packet is the sample beh
   (and ..._leading, when ahead): points above the pass rate the situation predicts (positive = throws more than expected).
 - pace_seconds_per_play: seconds between consecutive offensive plays (lower = faster).
 - PER-GAME metrics: total_plays, rush_attempts_leading (rushes in the 2nd half while ahead by 4+), combined_pass_attempts -> value is a per-game
-  average and n is GAMES. lead_at_q3_start / lead_at_q4 -> value is the share of its games the team led entering that quarter; as a QUESTION
-  use threshold 0.5 and direction "gte" (YES = this team led entering that quarter in THIS game); the menu below lists the anchor.
+  average and n is GAMES. lead_at_q3_start / lead_at_q4 / lead_at_end -> value is the share of its games the team led entering that quarter (lead_at_end: led at the
+  final gun, i.e. won outright); as a QUESTION
+  use threshold 0.5 and direction "gte" (YES = this team led entering that quarter / at the end of THIS game). A Q4-start lead can flip, so when the
+  thesis turns on who actually wins the game script, ask lead_at_end rather than (or alongside) lead_at_q4; the menu below lists the anchor.
 - The sample_n >= 25 rule applies ONLY to metrics whose name contains "rate". Per-game and lead metrics are exempt (use sample_n = null).
 """
 

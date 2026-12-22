@@ -3,7 +3,7 @@ question's probability only a bounded step from here, with a stated reason.
 
 - **Distribution questions** (a rate/volume metric vs a threshold): the anchor is the league base
   rate -- the share of single team-games that landed on the YES side. A reference class, not a view.
-- **Lead-state questions** (`lead_at_q3_start`, `lead_at_q4`): a normal margin model from the
+- **Lead-state questions** (`lead_at_q3_start`, `lead_at_q4`, `lead_at_end`): a normal margin model from the
   closing spread -- the margin entering a quarter has mean spread x (fraction played) and standard
   deviation 13.5 x sqrt(fraction played). Disclosed draft constants, not backtested.
 
@@ -20,7 +20,7 @@ from nfl_dfs.build.thesis.contracts import PivotalQuestion
 
 MARGIN_SD = 13.5  # full-game NFL margin standard deviation around the spread (draft; verify on history)
 ANCHOR_CLIP = (0.05, 0.95)
-_FRACTION_PLAYED = {"lead_at_q3_start": 0.5, "lead_at_q4": 0.75}
+_FRACTION_PLAYED = {"lead_at_q3_start": 0.5, "lead_at_q4": 0.75, "lead_at_end": 1.0}
 
 
 def _phi(z: float) -> float:
