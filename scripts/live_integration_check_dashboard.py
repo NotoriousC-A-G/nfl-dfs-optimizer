@@ -88,14 +88,14 @@ from scripts.live_integration_check_projection import fetch_footballguys_raw, fe
 
 SEASON = 2026
 # NFL_DFS_WEEK is for dry runs of the build scripts against a saved earlier week (e.g. NFL_DFS_WEEK=4); unset in production.
-WEEK = int(os.environ.get("NFL_DFS_WEEK", 15))
+WEEK = int(os.environ.get("NFL_DFS_WEEK", 16))
 # Set to a specific DK draftGroupId to target that exact slate directly, bypassing auto-detection
 # entirely -- required once DK is serving more than one plausible main-shaped slate at once (a
 # real, live 2026-09-19 case; see ingestion.draftkings.fetch_slate_by_draft_group_id's own
 # docstring). Leave None to auto-detect (works fine when only one real main slate is live) -- if
 # auto-detection hits real ambiguity, it now fails loudly with the real candidate ids to choose
 # from here, rather than silently substituting an unrelated slate.
-DRAFT_GROUP_ID: int | None = 157983  # 2026-12-19: the 11-game Sunday main slate (week 15; every 1pm + 4pm game, no SNF/MNF). 158280 is early-only (8 games), 158282 late-only (3).
+DRAFT_GROUP_ID: int | None = 158575  # 2026-12-22: the 3-game Christmas Day (Fri 12-25) slate -- GB@CHI 1pm, BUF@DEN 4:30, LAR@SEA 8:15 ET (week 16). 158576 is the 2-game afternoon sub-slate. The Sunday main slate is a separate group (158533 tentative, 8 games, not final) -- swap this constant for the Sunday run.
 
 
 def main() -> None:
