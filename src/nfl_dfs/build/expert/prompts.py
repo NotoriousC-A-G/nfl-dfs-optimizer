@@ -8,11 +8,12 @@ players), every assignment carries a reason, and the hard sliders are not the mo
 from __future__ import annotations
 
 from nfl_dfs.build.agents import POOL_AGENTS, PoolAgentSpec
+from nfl_dfs.build.evidence.commentary import render_commentary
 from nfl_dfs.build.evidence.contracts import EvidencePacket
 from nfl_dfs.build.pool.contracts import PlayerRef
 from nfl_dfs.build.thesis.contracts import GameThesis
 
-PROMPT_VERSION = "expert-v11"
+PROMPT_VERSION = "expert-v12"
 
 
 def branch_refs(theses: dict[str, GameThesis]) -> dict[str, float]:
@@ -178,6 +179,18 @@ def render_position_economics(packets: dict[str, EvidencePacket]) -> str:
     return "\n".join(out)
 
 
+def render_article_consensus(packets: dict[str, EvidencePacket], *, per_game: int = 4, chars: int = 450) -> str:
+    """The captured-article excerpts the analysts saw, trimmed, so the expert can see where the field's consensus sits. Context only."""
+    out: list[str] = []
+    for gid in sorted(packets):
+        lines = render_commentary(packets[gid].commentary, max_snippets=per_game, max_chars=chars)
+        if lines:
+            out += [f"### {gid}", *lines[2:]]  # drop the per-game header: one section header covers all games
+    if not out:
+        return "(no captured article commentary for this slate)"
+    return "\n".join(out)
+
+
 def expert_prompt(
     theses: dict[str, GameThesis], packets: dict[str, EvidencePacket], agents: tuple[PoolAgentSpec, ...] = POOL_AGENTS,
     *, retry_errors: list[str] | None = None,
@@ -189,6 +202,8 @@ def expert_prompt(
         f"GAME THESES ({len(theses)} of {len(packets)} games analyzed):", render_theses(theses),
         f"VALID BRANCH REFS ({len(refs)}): " + " ; ".join(sorted(refs)), "",
         "FIELD LAYER:", render_field_layer(packets, []), "",
+        "ARTICLE COMMENTARY (other analysts' OPINIONS, mixed DraftKings/FanDuel, unverified; context for where the field's consensus sits, below the packets and theses -- "
+        "never a reason to name a player who is not in PLAYERS, and popularity alone is not an edge):", render_article_consensus(packets), "",
         "POSITION ECONOMICS (healthy players only; value = projection per $1K of salary):", render_position_economics(packets), "",
         "PLAYERS (the only ids you may name):", render_universe(packets),
     ]

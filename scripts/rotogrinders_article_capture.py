@@ -28,7 +28,9 @@ from __future__ import annotations
 import datetime as dt
 import re
 
-from nfl_dfs.ingestion.rotogrinders_articles import DEFAULT_MAX_PAGES, fetch_article_body, fetch_article_listings
+from nfl_dfs.ingestion.rotogrinders_articles import (
+    DEFAULT_MAX_PAGES, DFS_HOME_URL, fetch_article_body, fetch_article_listings, fetch_featured_listings,
+)
 from nfl_dfs.storage.rotogrinders_article_store import RotoGrindersArchivedArticle, has_article, write_article
 
 _DK_ONLY_RE = re.compile(r"(?i)\bdraftkings\b")
@@ -45,7 +47,17 @@ def _platform_mixed(title: str) -> bool:
 def main() -> None:
     print(f"=== RotoGrinders NFL article capture -- crawling {DEFAULT_MAX_PAGES} listing page(s) ===")
 
-    by_slug = fetch_article_listings()
+    # The DFS starting page first (the site's own curated current-week NFL feed), then the mixed-sport listing crawl for anything it
+    # does not feature; either one failing must not lose the other.
+    by_slug = {}
+    try:
+        featured = fetch_featured_listings()
+        print(f"  {len(featured)} NFL article(s) featured on {DFS_HOME_URL}")
+        by_slug.update(featured)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  WARNING: could not read {DFS_HOME_URL} ({exc}); continuing with the listing crawl")
+    for slug, listing in fetch_article_listings().items():
+        by_slug.setdefault(slug, listing)
     print(f"  {len(by_slug)} NFL-relevant article(s) found")
 
     new_slugs = [slug for slug in by_slug if not has_article(slug)]
