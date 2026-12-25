@@ -14,6 +14,7 @@ import hashlib
 import json
 from typing import Any
 
+from nfl_dfs.build.evidence.commentary import digest as commentary_digest
 from nfl_dfs.build.evidence.contracts import EvidencePacket
 
 
@@ -44,5 +45,6 @@ def material_fingerprint(p: EvidencePacket) -> str:
         "status": sorted((pl.canonical_id, pl.status_after_q_pass or pl.injury_status or "") for pl in p.players if pl.status_after_q_pass or pl.injury_status),
         "vacated": sorted((v.canonical_id, v.status, round(v.carry_share, 2), round(v.target_share, 2)) for v in p.vacated),
         "weather": _coarse(p.weather),
+        "commentary": commentary_digest(p.commentary),
     }
     return hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()

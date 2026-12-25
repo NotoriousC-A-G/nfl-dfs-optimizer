@@ -67,6 +67,13 @@ DEFAULT_CATEGORY_IDS: tuple[int, ...] = (
     ARTICLE_CATEGORIES["Player Spotlights"],
 )
 
+# The "Everything Season Long and DFS for Week N" page (`/this-week`) links the two recurring DraftKings pieces for the week -- "DraftKings GPP
+# Domination" and "Cracking DFS" (DraftKings). The category crawl can miss them (Week 16's Cracking DraftKings was not in any category listing), and
+# holiday weeks use a name instead of a number in the slug ("...-week-Thanksgiving", "...-week-Christmas"), so they are read off the page's links.
+THIS_WEEK_URL = "https://www.footballguys.com/this-week"
+THIS_WEEK_CATEGORY_ID = -1  # sentinel: found on /this-week, not under a category
+_THIS_WEEK_SLUG_RE = re.compile(r"draftkings-gpp-domination|cracking-draftkings", re.IGNORECASE)
+
 _TIMEOUT = 20.0
 _DATE_RE = re.compile(r"([A-Za-z]{3,9}) (\d{1,2}), (\d{4})")
 _MONTHS = {
@@ -153,6 +160,33 @@ def fetch_article_listings(
         for listing in parse_article_listing(response.text, category_id):
             by_slug.setdefault(listing.slug, listing)
     return by_slug
+
+
+def parse_this_week_links(html: str) -> list[ArticleListing]:
+    """Pure parse of `/this-week`: the DraftKings GPP Domination and Cracking DraftKings article links, deduped."""
+    soup = BeautifulSoup(html, "html.parser")
+    out: dict[str, ArticleListing] = {}
+    for a in soup.select("a[href]"):
+        href = a["href"].split("?")[0]
+        if "/article/" not in href:
+            continue
+        slug = href.rstrip("/").rsplit("/article/", 1)[-1]
+        if not slug or slug in out or not _THIS_WEEK_SLUG_RE.search(slug):
+            continue
+        out[slug] = ArticleListing(
+            slug=slug, title=a.get_text(" ", strip=True) or slug, author=None, published_date=None,
+            category_id=THIS_WEEK_CATEGORY_ID, url=ARTICLE_URL_TEMPLATE.format(slug=slug),
+        )
+    return list(out.values())
+
+
+def fetch_this_week_listings(*, url: str = THIS_WEEK_URL, session: requests.Session | None = None) -> dict[str, ArticleListing]:
+    """This week's DraftKings GPP Domination / Cracking DraftKings articles as linked from `/this-week` (no authentication needed to read
+    the page; the article bodies are still fetched with the session cookie)."""
+    http = session or requests
+    response = http.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=_TIMEOUT)
+    response.raise_for_status()
+    return {l.slug: l for l in parse_this_week_links(response.text)}
 
 
 @dataclass(frozen=True)

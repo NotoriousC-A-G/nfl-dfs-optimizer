@@ -13,10 +13,11 @@ from typing import Callable
 import numpy as np
 
 from nfl_dfs.build.evidence.anchors import base_rate, lead_anchor
+from nfl_dfs.build.evidence.commentary import render_commentary
 from nfl_dfs.build.evidence.contracts import EvidencePacket, packet_keys
 from nfl_dfs.build.thesis.contracts import MULTIPLIER_BINS, PHASES, PROXY_METRICS
 
-PROMPT_VERSION = "analyst-v8"
+PROMPT_VERSION = "analyst-v9"
 
 DISTRIBUTION_METRICS = (
     "sack_rate", "qb_hit_rate", "explosive_pass_rate", "pass_epa", "rush_epa", "pass_rate_over_expected",
@@ -101,6 +102,7 @@ def render_packet(packet: EvidencePacket) -> str:
     out += ["", "## Availability"]
     out += [f"- {a.name} ({a.team}): {a.decision} -- {a.basis} [{a.source}, as of {a.as_of or 'unknown'}]" for a in packet.availability] or ["- none listed"]
     out += ["", f"## Weather: {packet.weather or 'NOT AVAILABLE for this game -- do not assume neutral'}"]
+    out += render_commentary(packet.commentary)
     return "\n".join(out)
 
 
@@ -183,6 +185,14 @@ RULES (each is machine-checked; a violation sends your answer back for one retry
    the expected volume change you attribute to weather versus lead, pace and personnel; do not let a pass-heavy-over-expected rating
    measured in normal weather ride unchanged. If the packet says weather is NOT AVAILABLE for an outdoor game, state that as a data gap
    and put the unknown in would_change_mind -- never read a missing reading as good weather. Indoor games (`is_indoor` true) ignore this.
+
+13. COMMENTARY (only when the packet has a "Third-party commentary" section): those are verbatim excerpts of other analysts' articles, a mix of
+   DraftKings and FanDuel and sometimes only a free preview. They are OPINION, not evidence: never put them in cite_keys, never take a number from
+   them, and weigh them below the packet. Use them to (a) notice what the numbers cannot show -- news the packet lacks (a player reported back or
+   out, a role change) -- and, if one is not in the packet's Availability, say so in a battle's `watch` or in would_change_mind rather than
+   asserting it; (b) see where the field's consensus sits, so a thesis can say whether it is with the crowd or against it (popularity is not an
+   edge in itself -- rule 10); (c) test your battles: where an excerpt disagrees with your call, either say why the packet backs you or move.
+   Ignore FanDuel prices and FanDuel-specific ownership. When commentary shaped a battle's call or consequence, say so in that field in a few words.
 
 OUTPUT: a single JSON object, no markdown fences, no commentary, exactly this shape:
 {{

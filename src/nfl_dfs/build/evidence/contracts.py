@@ -18,6 +18,7 @@ import json
 from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 
+from nfl_dfs.build.evidence.commentary import CommentarySnippet
 from nfl_dfs.build.evidence.opportunity import VacatedRole
 
 SCHEMA_VERSION = 2
@@ -116,6 +117,7 @@ class EvidencePacket:
     interactions: tuple[dict[str, Any], ...] = ()  # measured unit interactions -- empty until measured
     vacated: tuple[VacatedRole, ...] = ()  # roles held by players who will not play, with the carry/target share they leave
     packet_sha: str = ""
+    commentary: tuple[CommentarySnippet, ...] = ()  # third-party article excerpts: context for the analyst, never citeable (not in `flatten`)
 
 
 def _body(packet: EvidencePacket) -> dict[str, Any]:

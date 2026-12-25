@@ -30,6 +30,8 @@ import datetime as dt
 
 from nfl_dfs.ingestion.footballguys_articles import (
     DEFAULT_CATEGORY_IDS,
+    THIS_WEEK_URL,
+    fetch_this_week_listings,
     fetch_article_body,
     fetch_article_listings,
 )
@@ -45,6 +47,15 @@ def main() -> None:
     print(f"=== Footballguys article capture -- categories={DEFAULT_CATEGORY_IDS} ===")
 
     by_slug = fetch_article_listings(DEFAULT_CATEGORY_IDS)
+    # The two recurring DraftKings pieces (GPP Domination, Cracking DraftKings) are read off the "Everything" page, which the category crawl
+    # can miss and whose holiday-week slugs ("...-week-Christmas") a number guess would not find.
+    try:
+        this_week = fetch_this_week_listings()
+        print(f"  {len(this_week)} DraftKings article(s) linked from {THIS_WEEK_URL}: {sorted(this_week)}")
+        for slug, listing in this_week.items():
+            by_slug.setdefault(slug, listing)
+    except Exception as exc:  # noqa: BLE001
+        print(f"  WARNING: could not read {THIS_WEEK_URL} ({exc}); continuing with the category crawl")
     print(f"  {len(by_slug)} distinct article(s) found across every requested category")
 
     new_slugs = [slug for slug in by_slug if not has_article(slug)]

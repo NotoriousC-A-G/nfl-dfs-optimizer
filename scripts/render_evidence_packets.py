@@ -24,6 +24,7 @@ import nfl_data_py as nfl
 
 from nfl_dfs.build.availability import availability_from_snapshot
 from nfl_dfs.build.evidence.builder import build_evidence_packets
+from nfl_dfs.build.evidence.commentary_input import load_article_docs
 from nfl_dfs.build.evidence.weather_input import fetch_weather_for_snapshot
 from nfl_dfs.build.evidence.opportunity import fetch_depth_chart, fetch_played_weeks, trailing_shares
 from nfl_dfs.build.evidence.metrics import team_game_metrics
@@ -48,7 +49,7 @@ def main() -> None:
     if _warn:
         print(f"WARNING: {_warn}")
     _played = fetch_played_weeks(snapshot["player_pool"], season=SEASON, through_week=WEEK - 1)
-    packets = build_evidence_packets(snapshot["player_pool"], snapshot["stack_profiles"], tg, season=SEASON, week=WEEK, availability=availability, opportunity=trailing_shares(pbp, season=SEASON, through_week=WEEK - 1, played_weeks=_played), depth_chart=fetch_depth_chart(SEASON), played_weeks=_played, weather_by_home_team=fetch_weather_for_snapshot(snapshot, season=SEASON, week=WEEK, log_source="packets"))
+    packets = build_evidence_packets(snapshot["player_pool"], snapshot["stack_profiles"], tg, season=SEASON, week=WEEK, availability=availability, opportunity=trailing_shares(pbp, season=SEASON, through_week=WEEK - 1, played_weeks=_played), depth_chart=fetch_depth_chart(SEASON), played_weeks=_played, articles=load_article_docs(), weather_by_home_team=fetch_weather_for_snapshot(snapshot, season=SEASON, week=WEEK, log_source="packets"))
 
     OUT_DIR.mkdir(exist_ok=True)
     (OUT_DIR / "evidence_packets").mkdir(exist_ok=True)

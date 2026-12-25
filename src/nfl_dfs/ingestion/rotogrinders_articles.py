@@ -40,6 +40,9 @@ import requests
 from bs4 import BeautifulSoup
 
 ARTICLES_URL = "https://rotogrinders.com/articles"
+# The site's own DFS starting page: a curated, current-week feed of the NFL pieces (expert survey, Vanek's Views, Sunday Best, Early Edge, ...).
+# More reliable than paging the mixed-sport `/articles` listing, which can bury a piece under other sports' content.
+DFS_HOME_URL = "https://rotogrinders.com/daily-fantasy-football"
 ARTICLE_URL_TEMPLATE = "https://rotogrinders.com{path}"
 
 # Real, confirmed-live default crawl depth -- generous enough to reach real NFL content through
@@ -137,6 +140,38 @@ def fetch_article_listings(
             if _NFL_TITLE_RE.search(listing.title):
                 by_slug.setdefault(listing.slug, listing)
     return by_slug
+
+
+_ARTICLE_HREF_RE = re.compile(r"/articles/([a-z0-9][a-z0-9-]*-\d{6,})/?$")
+_NFL_SLUG_RE = re.compile(r"(?:^|-)nfl(?:-|$)")
+
+
+def parse_featured_links(html: str) -> list[ArticleListing]:
+    """Pure parse of the DFS home page: every `/articles/<slug>` link, deduped, kept when the slug itself says NFL (the page carries other
+    sports, and its cards do not use the `/articles` listing's markup, so the slug is the one reliable signal). Title is the link text
+    when there is one; the body fetch supplies the real title either way."""
+    soup = BeautifulSoup(html, "html.parser")
+    out: dict[str, ArticleListing] = {}
+    for a in soup.select("a[href]"):
+        m = _ARTICLE_HREF_RE.search(a["href"].split("?")[0])
+        if not m:
+            continue
+        slug = m.group(1)
+        if slug in out or not _NFL_SLUG_RE.search(slug):
+            continue
+        out[slug] = ArticleListing(
+            slug=slug, title=a.get_text(" ", strip=True) or slug, author=None, published_date=None,
+            is_premium=False, url=ARTICLE_URL_TEMPLATE.format(path=f"/articles/{slug}"),
+        )
+    return list(out.values())
+
+
+def fetch_featured_listings(*, url: str = DFS_HOME_URL, session: requests.Session | None = None) -> dict[str, ArticleListing]:
+    """The NFL articles the DFS home page features right now, by slug (no authentication needed)."""
+    http = session or requests
+    response = http.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=_TIMEOUT)
+    response.raise_for_status()
+    return {l.slug: l for l in parse_featured_links(response.text)}
 
 
 @dataclass(frozen=True)

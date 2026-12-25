@@ -8,12 +8,14 @@ no files. Nothing is invented -- every absent signal stays `None` and is named i
 
 from __future__ import annotations
 
+import datetime as dt
 from typing import Any, Iterable
 
 import pandas as pd
 from dataclasses import replace
 
 from nfl_dfs.build.evidence.anchors import favorite_win_probability
+from nfl_dfs.build.evidence.commentary import ArticleDoc, select_for_game
 from nfl_dfs.build.evidence.contracts import (
     SCHEMA_VERSION, AvailabilityItem, EvidencePacket, Lines, MetricValue, PlayerEvidence, TeamEvidence, with_sha,
 )
@@ -137,9 +139,14 @@ def build_evidence_packets(
     opportunity: OpportunityTable | None = None,
     depth_chart: Iterable[Any] | None = None,
     played_weeks: dict[str, set[int]] | None = None,
+    articles: Iterable[ArticleDoc] | None = None,
+    articles_as_of: dt.date | None = None,
 ) -> dict[str, EvidencePacket]:
     """`{game_id: EvidencePacket}`. `availability` are `AvailabilityDecision`s from the Q/override pass;
-    `team_game_table` may be `None`/empty (the packet then records the missing metrics as a data gap)."""
+    `team_game_table` may be `None`/empty (the packet then records the missing metrics as a data gap). `articles` (captured
+    RotoGrinders/Footballguys docs) become per-game third-party commentary, selected as of `articles_as_of` (default: today); `None` = none."""
+    article_list = list(articles) if articles is not None else None
+    article_date = articles_as_of or dt.date.today()
     through_week = week - 1
     all_teams = sorted({sp["home_team"] for sp in stack_profiles} | {sp["away_team"] for sp in stack_profiles})
     league_metrics = _team_metric_values(team_game_table, all_teams, season, through_week)
@@ -247,9 +254,20 @@ def build_evidence_packets(
         if weather is None:
             gaps.append("no weather reading for this game (do NOT treat as neutral: an outdoor game in rain or wind >= 15 mph runs ~4 pts less pass-heavy)")
 
+        if article_list is None:
+            commentary = ()
+            gaps.append("article commentary was not loaded for this packet")
+        else:
+            commentary = select_for_game(
+                article_list, teams=(home, away), players=[(p.name, p.team) for p in players], week=week, as_of=article_date,
+            )
+            if not commentary:
+                gaps.append("no captured article this week mentions this game's teams or listed players (run the article capture scripts if it is mid-week or later)")
+
         slate_window = next((r.get("slate_window") for r in by_team.get(home, []) if r.get("slate_window")), None)
         packets[game_id] = with_sha(EvidencePacket(
             SCHEMA_VERSION, game_id, season, week, home, away, slate_window, lines, teams, tuple(players),
             tuple(items), weather, tuple(gaps), vacated=tuple(v for t in (home, away) for v in opp_by_team.get(t, TeamOpportunity()).vacated),
+            commentary=commentary,
         ))
     return packets
