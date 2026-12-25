@@ -95,7 +95,7 @@ WEEK = int(os.environ.get("NFL_DFS_WEEK", 16))
 # docstring). Leave None to auto-detect (works fine when only one real main slate is live) -- if
 # auto-detection hits real ambiguity, it now fails loudly with the real candidate ids to choose
 # from here, rather than silently substituting an unrelated slate.
-DRAFT_GROUP_ID: int | None = 158575  # 2026-12-22: the 3-game Christmas Day (Fri 12-25) slate -- GB@CHI 1pm, BUF@DEN 4:30, LAR@SEA 8:15 ET (week 16). 158576 is the 2-game afternoon sub-slate. The Sunday main slate is a separate group (158533 tentative, 8 games, not final) -- swap this constant for the Sunday run.
+DRAFT_GROUP_ID: int | None = 158533  # 2026-12-25: the Week 16 Sunday main slate (8 games, DK "main" group; 158534 early-only, 158536 afternoon-only, 158537 primetime are sub-slates). The Fri 12-25 Christmas slate was 158575.
 
 
 def main() -> None:
