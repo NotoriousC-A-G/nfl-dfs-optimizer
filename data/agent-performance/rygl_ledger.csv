@@ -1036,3 +1036,138 @@ season,week,source,canonical_id,name,team,position,color,expected_mult,q90_mult,
 2026,15,analyst,00-0037744,Trey McBride,ARI,TE,yellow,1.0174,1.1737,17.059310100047476,NYJ@ARI,Last-4 target share 0.317 and red-zone target share 0.268; the primary beneficiary of a protected pass game.
 2026,15,analyst,00-0041368,Harrison Wallace III,ARI,WR,yellow,1.0174,1.1265,11.853607754813456,NYJ@ARI,Last-4 target share 0.238 on more dropbacks.
 2026,15,analyst,00-0037263,Tyler Allgeier,ARI,RB,yellow,0.9787,1.054,12.225,NYJ@ARI,"Trailing script trims carries; expected carry share is 0.249 versus 0.626 recent, so the old workload no longer applies."
+2026,16,analyst,00-0037248,James Cook III,BUF,RB,yellow,1.045,1.162,22.141182954256642,BUF@DEN,Leading script supports a last-4 carry share of 0.743 and a red-zone carry share of 0.576.
+2026,16,analyst,00-0034857,Josh Allen,BUF,QB,yellow,0.9999,1.1664,21.697109267473856,BUF@DEN,Chasing means more dropbacks with a clean pocket; BUF pass_epa pct 1.0.
+2026,16,analyst,00-0034827,DJ Moore,BUF,WR,yellow,0.9999,1.1191,14.771645171455004,BUF@DEN,Last-4 target share 0.243 and red-zone target share 0.203 grow with volume.
+2026,16,analyst,00-0037261,Khalil Shakir,BUF,WR,yellow,1.0314,1.1191,13.066074657636065,BUF@DEN,Last-4 target share 0.243 in a trailing script.
+2026,16,analyst,00-0039732,Bo Nix,DEN,QB,red,0.9309,1.0314,15.282059896682021,BUF@DEN,DEN's pass_epa is 0.0336 (pct 0.17) and trailing offense faces BUF's def_pass_epa pct 1.0.
+2026,16,analyst,00-0041496,Jonah Coleman,DEN,RB,yellow,1.0164,1.108,15.568142757540574,BUF@DEN,Last-4 carry share 0.576 shrinks if DEN trails and drops the run.
+2026,16,analyst,DST_BUF,Bills,BUF,DST,yellow,1.0564,1.1127,5.68,BUF@DEN,Leading team forces DEN into passing downs against a unit with def_qb_hit_rate 0.1867.
+2026,16,analyst,00-0038933,Dalton Kincaid,BUF,TE,yellow,1.0314,1.056,9.012742148564177,BUF@DEN,Last-4 target share 0.162 grows with BUF dropbacks.
+2026,16,analyst,DST_DEN,Broncos,DEN,DST,green,1.0699,1.0945,5.5649999999999995,BUF@DEN,Pressure plus BUF giveaway_rate 0.024 (pct 1.0) means takeaway and sack opportunities.
+2026,16,analyst,00-0040730,RJ Harvey,DEN,RB,yellow,1.0,1.0226,13.571110813458999,BUF@DEN,Last-4 target share 0.18 provides a change-of-pace receiving role.
+2026,16,analyst,00-0039918,Caleb Williams,CHI,QB,yellow,0.9541,1.0013,20.974751873113682,GB@CHI,Sacks and stalled drives cut his dropback efficiency and his small run share (last-4 carry share 0.053) does not offset it.
+2026,16,analyst,00-0036275,D'Andre Swift,CHI,RB,yellow,1.0216,1.0688,16.487105276725355,GB@CHI,"Carry share 0.448, red-zone carry share 0.453, and CHI rush attempts when leading are 10.6429 per game (percentile 1.0)."
+2026,16,analyst,00-0040236,Kyle Monangai,CHI,RB,yellow,1.0216,1.081,13.179576323049865,GB@CHI,Carry share 0.532 behind a leading script.
+2026,16,analyst,00-0039919,Rome Odunze,CHI,WR,yellow,0.973,1.0284,13.239413414299847,GB@CHI,Target share 0.219 on reduced pass volume and pressure.
+2026,16,analyst,00-0040735,Luther Burden III,CHI,WR,yellow,0.973,1.0284,13.230853366691235,GB@CHI,Target share 0.203 on reduced CHI volume.
+2026,16,analyst,00-0036264,Jordan Love,GB,QB,yellow,1.0,1.0405,16.290183585723504,GB@CHI,"GB pass rate over expected is high (3.7347), so extra possessions convert to attempts."
+2026,16,analyst,00-0038124,Christian Watson,GB,WR,yellow,1.0,1.0688,17.533475586364293,GB@CHI,Last-4 target share 0.264; GB throws regardless of script.
+2026,16,analyst,00-0040667,Matthew Golden,GB,WR,yellow,1.0,1.0688,16.222617450175495,GB@CHI,Last-4 target share 0.2 and red-zone target share 0.303.
+2026,16,analyst,DST_GB,Packers,GB,DST,yellow,1.0405,1.0688,5.785,GB@CHI,Sack-heavy branch and the top-percentile takeaway rate (0.0278).
+2026,16,analyst,00-0035700,Josh Jacobs,GB,RB,yellow,0.9811,1.0,14.175547004184482,GB@CHI,Last-4 carry share 0.702 but a GB deficit shifts work to passing and fewer rushes.
+2026,16,analyst,DST_CHI,Bears,CHI,DST,yellow,1.0,1.0283,7.18,GB@CHI,CHI leads in this branch and GB dropbacks stay high.
+2026,16,analyst,00-0038797,Emanuel Wilson,SEA,RB,yellow,1.045,1.162,14.535,LAR@SEA,Expected carry share 0.54 and red-zone carry share 0.282 in a game SEA leads.
+2026,16,analyst,00-0038543,Jaxon Smith-Njigba,SEA,WR,yellow,1.0378,1.1161,23.235,LAR@SEA,Expected target share 0.365 plus trailing volume for SEA.
+2026,16,analyst,00-0034869,Sam Darnold,SEA,QB,yellow,1.0,1.0162,15.195,LAR@SEA,"SEA's pass rate over expected leading is -8.0969, so a lead does not add dropbacks."
+2026,16,analyst,DST_SEA,Seahawks,SEA,DST,yellow,1.0486,1.0486,9.309999999999999,LAR@SEA,"Opponent dropbacks under pressure; sack opportunity volume rises with LAR in a trailing, pass-leaning state."
+2026,16,analyst,00-0026498,Matthew Stafford,LAR,QB,yellow,1.0108,1.1323,12.405000000000001,LAR@SEA,LAR pass attempts per game about 35.9 with Adams out and time to throw.
+2026,16,analyst,00-0039738,Blake Corum,LAR,RB,yellow,1.0162,1.0891,16.125,LAR@SEA,"Leading script with LAR run-first: last-4 carry share 0.718, red-zone carry share 0.418."
+2026,16,analyst,00-0040590,Konata Mumpfield,LAR,WR,yellow,1.0378,1.1323,11.974128517331076,LAR@SEA,Last-4 target share 0.212 as WR1 with Adams out.
+2026,16,analyst,DST_LAR,Rams,LAR,DST,yellow,1.0162,1.0324,7.475,LAR@SEA,LAR defense's takeaway rate is 0.0224 (percentile 0.83) and SEA passing volume rises when trailing.
+2026,16,analyst,00-0036244,Colby Parkinson,LAR,TE,yellow,1.0,1.0378,9.817060481720006,LAR@SEA,Last-4 target share 0.212 and red-zone target share 0.162.
+2026,16,analyst,00-0033908,Cooper Kupp,SEA,WR,yellow,1.0,1.0378,7.455,LAR@SEA,Last-4 target share 0.165 and expected 0.177 with Charbonnet's targets redistributed.
+2026,16,analyst,00-0039376,Spencer Rattler,NO,QB,yellow,1.0568,1.1063,19.735,ARI@NO,Full four-quarter passing volume against the worst pass defense.
+2026,16,analyst,00-0037239,Chris Olave,NO,WR,green,1.0692,1.1215,16.965,ARI@NO,"Concentrated 0.279 target share, Brown is Out, and no late run-out."
+2026,16,analyst,00-0036040,Juwan Johnson,NO,TE,yellow,1.0484,1.1063,9.585,ARI@NO,Has a 0.222 target share and a 0.174 red-zone target share across more scoring drives.
+2026,16,analyst,00-0041029,Jordyn Tyson,NO,WR,yellow,1.0456,1.0608,9.905,ARI@NO,Has a 0.155 target share and gets more total dropbacks.
+2026,16,analyst,00-0036973,Travis Etienne Jr.,NO,RB,yellow,0.9477,1.0152,13.815000000000001,ARI@NO,"Carries hold, but NO rush EPA is at the 0.19 percentile."
+2026,16,analyst,00-0039373,Audric Estime,NO,RB,yellow,1.0152,1.0152,7.695,ARI@NO,0.333 carry share; picks up late run-out volume.
+2026,16,analyst,DST_NO,Saints,NO,DST,yellow,0.9696,1.0371,9.26,ARI@NO,Few sacks and ARI moves the ball.
+2026,16,analyst,00-0041561,Carson Beck,ARI,QB,yellow,1.0006,1.1119,14.5,ARI@NO,Clean pockets and trailing volume.
+2026,16,analyst,00-0037744,Trey McBride,ARI,TE,green,1.1344,1.162,18.117907752931647,ARI@NO,Has an expected 0.299 target share and a 0.279 red-zone target share in a game that needs passing.
+2026,16,analyst,00-0041368,Harrison Wallace III,ARI,WR,yellow,1.0231,1.0787,14.355581483387027,ARI@NO,Has an expected 0.259 target share; time to throw lets downfield routes develop.
+2026,16,analyst,00-0041027,Jeremiyah Love,ARI,RB,yellow,1.0051,1.0456,8.145,ARI@NO,Has a 0.602 expected carry share and a 0.23 red-zone carry share in a neutral script that keeps the run game alive.
+2026,16,analyst,00-0037263,Tyler Allgeier,ARI,RB,yellow,0.9798,1.0456,9.54,ARI@NO,"Expected carry share drops to 0.252, and trailing script removes the carries he has left."
+2026,16,analyst,DST_ARI,Cardinals,ARI,DST,green,1.0742,1.0742,5.91,ARI@NO,Holds NO under its implied total.
+2026,16,analyst,00-0039424,Devaughn Vele,NO,WR,yellow,1.0,1.0456,7.52,ARI@NO,Has a 0.217 red-zone target share on extra trips.
+2026,16,analyst,00-0036646,Simi Fehoko,ARI,WR,yellow,1.0,1.0456,4.932331340977477,ARI@NO,Has an expected 0.142 target share with more total attempts.
+2026,16,analyst,00-0037228,Jaylen Warren,PIT,RB,yellow,1.0072,1.0567,15.295363925347463,CAR@PIT,Inefficient carries and a trailing script cut his 0.604 carry share's value; 0.134 target share only partly offsets.
+2026,16,analyst,00-0036139,Rico Dowdle,PIT,RB,yellow,0.996,1.0284,10.14583353044515,CAR@PIT,Rotational carries dry up when Pittsburgh trails.
+2026,16,analyst,00-0040203,Will Howard,PIT,QB,yellow,0.964,1.0314,15.177685249981996,CAR@PIT,Fewer dropbacks when the run carries the offense and Pittsburgh leads.
+2026,16,analyst,00-0036555,Chuba Hubbard,CAR,RB,yellow,1.0279,1.1449,19.161921423333077,CAR@PIT,Carries while ahead on top of a 0.789 carry share; Carolina's rush_attempts_leading sits at the 81st pct.
+2026,16,analyst,00-0040124,Tetairoa McMillan,CAR,WR,yellow,1.0153,1.1093,16.48409494776922,CAR@PIT,Expected target share 0.311 with Coker/Waller roles vacated; more Carolina possessions in a higher total.
+2026,16,analyst,00-0039150,Bryce Young,CAR,QB,yellow,0.9982,1.0153,14.547447457312128,CAR@PIT,Low-scoring game against a pass defense at the 19th pct allowed EPA.
+2026,16,analyst,00-0037005,Tommy Tremble,CAR,TE,yellow,1.0153,1.0324,9.336213388975446,CAR@PIT,Expected target share 0.227 inherits Waller's vacated tight-end targets.
+2026,16,analyst,DST_PIT,Steelers,PIT,DST,yellow,1.0257,1.0257,7.125,CAR@PIT,Low total plus the 0.0224 takeaway rate (81st pct) drives the win.
+2026,16,analyst,DST_CAR,Panthers,CAR,DST,yellow,0.9892,1.0823,8.065,CAR@PIT,A first-time starter in obvious passing downs raises sack and turnover opportunities.
+2026,16,analyst,00-0035640,DK Metcalf,PIT,WR,yellow,0.9811,1.0486,10.80950891915474,CAR@PIT,Lower pass volume caps his 0.265 expected target share.
+2026,16,analyst,00-0041489,Germie Bernard,PIT,WR,yellow,1.0,1.0486,7.982337486470653,CAR@PIT,0.189 expected target share and 0.2 red-zone target share benefit from catch-up volume.
+2026,16,analyst,00-0039344,Jonathon Brooks,CAR,RB,yellow,1.0,1.0486,5.204004383581429,CAR@PIT,0.244 carry share gets late-game spell carries in a comfortable lead.
+2026,16,analyst,00-0039064,Zay Flowers,BAL,WR,yellow,1.0434,1.108,17.22,CLE@BAL,30% target share on above-normal BAL attempts is his ceiling path.
+2026,16,analyst,00-0033119,Jacoby Brissett,BAL,QB,yellow,1.0,1.054,15.25,CLE@BAL,36+ attempts in a competitive game.
+2026,16,analyst,00-0040870,Ja'Kobi Lane,BAL,WR,yellow,1.0385,1.0974,9.135,CLE@BAL,More routes for the WR2 in a pass-heavy script.
+2026,16,analyst,00-0032764,Derrick Henry,BAL,RB,green,1.0752,1.1147,14.765,CLE@BAL,Run-first BAL feeds his 57% expected carry share and red-zone carries.
+2026,16,analyst,DST_BAL,Ravens,BAL,DST,yellow,0.971,1.0385,9.094999999999999,CLE@BAL,Rush does not get home; CLE scores.
+2026,16,analyst,00-0040668,Shedeur Sanders,CLE,QB,yellow,0.9984,1.0644,16.509999999999998,CLE@BAL,Clean pocket and full dropback volume.
+2026,16,analyst,00-0040663,Harold Fannin Jr.,CLE,TE,yellow,1.0209,1.1447,13.254999999999999,CLE@BAL,27% last-4 target share as the go-to option on a functioning offense.
+2026,16,analyst,00-0041547,KC Concepcion Jr.,CLE,WR,yellow,1.0209,1.0644,12.030000000000001,CLE@BAL,22% target share WR1 with clean downfield dropbacks.
+2026,16,analyst,00-0040784,Quinshon Judkins,CLE,RB,yellow,0.9775,1.0424,9.870000000000001,CLE@BAL,Trailing script trims carries.
+2026,16,analyst,DST_CLE,Browns,CLE,DST,yellow,0.993,0.993,6.59,CLE@BAL,Short fields given up and BAL moves the ball.
+2026,16,analyst,00-0034975,Justice Hill,BAL,RB,yellow,1.0,1.0,10.105,CLE@BAL,24% expected carry share as the change-of-pace back holds.
+2026,16,analyst,00-0034753,Mark Andrews,BAL,TE,yellow,1.0,1.0434,6.605,CLE@BAL,20% red-zone target share on extra dropbacks.
+2026,16,analyst,00-0041037,Denzel Boston,CLE,WR,yellow,1.0,1.0434,8.67,CLE@BAL,33% red-zone target share gives a TD-opportunity path on extra CLE red-zone trips.
+2026,16,analyst,00-0040466,Raheim Sanders,CLE,RB,red,0.9229,0.9615,3.335,CLE@BAL,His 47% carry share was earned while Judkins missed games; a returning Judkins takes the lead role.
+2026,16,analyst,00-0040666,Omarion Hampton,LAC,RB,green,1.1305,1.18,15.955025618770525,LAC@MIA,"Workhorse share with Vidal's carries vacated, plus leading-script carries and the team's red-zone carry share."
+2026,16,analyst,00-0036355,Justin Herbert,LAC,QB,yellow,1.0046,1.0721,17.53958592027067,LAC@MIA,Clean pocket plus a trailing/close script raises dropbacks.
+2026,16,analyst,00-0039915,Ladd McConkey,LAC,WR,yellow,1.0315,1.1395,16.37013736898657,LAC@MIA,Expected target share up with Harris out and pass volume up.
+2026,16,analyst,00-0038544,Quentin Johnston,LAC,WR,yellow,1.0226,1.1395,10.909151631979928,LAC@MIA,Harris's targets plus downfield time.
+2026,16,analyst,DST_LAC,Chargers,LAC,DST,yellow,1.036,1.1395,8.78,LAC@MIA,Miami forced off its run-heavy identity into passing from behind.
+2026,16,analyst,DST_MIA,Dolphins,MIA,DST,red,0.8964,0.9684,6.645,LAC@MIA,No sacks and long LAC drives.
+2026,16,analyst,00-0038128,Malik Willis,MIA,QB,yellow,0.9866,1.0406,13.95843439066088,LAC@MIA,"Trailing pass volume but a low-efficiency, low-explosive passing game."
+2026,16,analyst,00-0040198,Ollie Gordon II,MIA,RB,red,0.9145,0.9729,11.327714013616863,LAC@MIA,Miami's carries shrink when trailing; his value is early-down rushing.
+2026,16,analyst,00-0033885,David Njoku,LAC,TE,yellow,1.0,1.0406,7.623804803485138,LAC@MIA,"Cleared, stable target share, no change."
+2026,16,analyst,00-0038454,Keaton Mitchell,LAC,RB,yellow,0.955,1.0,3.9456546837404107,LAC@MIA,Hampton absorbs the backfield; Mitchell's carry share is small.
+2026,16,analyst,00-0041523,Caleb Douglas,MIA,WR,yellow,1.0316,1.108,11.491548854141078,LAC@MIA,WR1 target share in a game where Miami throws more.
+2026,16,analyst,00-0041525,Chris Bell,MIA,WR,yellow,1.0,1.0406,8.075,LAC@MIA,Equal last-4 target share to Douglas; Reagor out keeps the room thin.
+2026,16,analyst,00-0037252,Greg Dulcich,MIA,TE,yellow,1.0,1.0406,8.047315287100789,LAC@MIA,Highest red-zone target share on Miami.
+2026,16,analyst,00-0039794,Braelon Allen,NYJ,RB,yellow,1.0337,1.1197,13.126475136736836,NE@NYJ,Carry share 0.534 plus the goal-line role (red-zone carry share 0.456) in a NYJ win.
+2026,16,analyst,00-0038120,Breece Hall,NYJ,RB,yellow,1.0,1.0473,12.538100804943394,NE@NYJ,"Secondary carry share 0.42 still gets work in a clock-killing script, but less of the passing-down role."
+2026,16,analyst,00-0037740,Garrett Wilson,NYJ,WR,yellow,1.0409,1.166,16.956,NE@NYJ,Catch-up volume on a 0.252 target share.
+2026,16,analyst,00-0030565,Geno Smith,NYJ,QB,yellow,1.0409,1.104,16.103930468067652,NE@NYJ,Chasing points raises dropbacks.
+2026,16,analyst,DST_NYJ,Jets,NYJ,DST,yellow,1.0018,1.0482,8.65,NE@NYJ,"Sacks are the branch's defining event and NE's giveaway rate is high, adding takeaway chances."
+2026,16,analyst,00-0038476,Tommy DeVito,NE,QB,yellow,0.9919,1.1112,16.480660397982767,NE@NYJ,Clean pocket plus NE's top-tier explosive pass rate.
+2026,16,analyst,00-0036875,Rhamondre Stevenson,NE,RB,yellow,1.0112,1.1215,16.656018409315237,NE@NYJ,"If active, NE leading feeds his carry and red-zone carry shares."
+2026,16,analyst,00-0033090,Hunter Henry,NE,TE,yellow,1.0432,1.1175,9.96645052798614,NE@NYJ,Target share 0.17 and red-zone target share 0.185.
+2026,16,analyst,00-0033555,Mack Hollins,NE,WR,yellow,1.0234,1.131,10.576795134992885,NE@NYJ,Leading target share 0.214 (expected 0.258 if Stevenson sits) in an efficient passing game.
+2026,16,analyst,DST_NE,Patriots,NE,DST,yellow,1.0409,1.0584,6.885,NE@NYJ,NYJ forced into pass-heavy catch-up.
+2026,16,analyst,00-0038621,DeMario Douglas,NE,WR,yellow,1.0,1.0432,8.13169678245923,NE@NYJ,Target share 0.143 gets more value from a clean pocket.
+2026,16,analyst,00-0037834,Brock Purdy,SF,QB,yellow,0.9586,0.9897,23.3588193439879,SF@KC,Low efficiency and SF's low pass-attempt baseline (combined_pass_attempts pct 0.06).
+2026,16,analyst,00-0033288,George Kittle,SF,TE,yellow,1.0216,1.081,18.726,SF@KC,Top expected target share among pass catchers in an efficient pass game.
+2026,16,analyst,00-0033280,Christian McCaffrey,SF,RB,yellow,1.0405,1.1755,22.685883745026416,SF@KC,"Carry share plus SF's rush_attempts_leading (9.43 per game, pct 1.0) means closing-out volume on top of targets."
+2026,16,analyst,00-0030279,Keenan Allen,SF,WR,yellow,0.9586,1.0337,14.056273828278862,SF@KC,"More targets, but low-value ones."
+2026,16,analyst,00-0040172,Jordan Watkins,SF,WR,yellow,1.0,1.0122,8.540990956256168,SF@KC,Expected target share only 0.066; more snaps but a thin role.
+2026,16,analyst,00-0038134,Kenneth Walker III,KC,RB,yellow,0.9869,1.0499,19.36614636512348,SF@KC,"0.853 carry share, 0.689 red-zone carry share and KC rush_attempts_leading pct 0.94: efficient carries plus leading volume."
+2026,16,analyst,00-0033873,Patrick Mahomes,KC,QB,yellow,0.9492,1.0526,15.162278856589086,SF@KC,Low-scoring game.
+2026,16,analyst,00-0030506,Travis Kelce,KC,TE,yellow,1.0122,1.0405,12.553205846448106,SF@KC,"0.262 last-4 target share, KC's top target."
+2026,16,analyst,DST_SF,49ers,SF,DST,yellow,1.0594,1.0958,6.890000000000001,SF@KC,Low scoring and SF's takeaway rate.
+2026,16,analyst,DST_KC,Chiefs,KC,DST,yellow,1.0405,1.0958,5.99,SF@KC,Low scoring against a depleted SF passing attack.
+2026,16,analyst,00-0041052,Kaelon Black,SF,RB,yellow,1.0,1.0283,6.665600624396777,SF@KC,0.244 expected carry share picks up late carries.
+2026,16,analyst,00-0041013,Emmett Johnson,KC,RB,yellow,1.0,1.0283,5.237014719741661,SF@KC,0.245 carry share picks up late carries.
+2026,16,analyst,00-0038951,Sean Tucker,TB,RB,yellow,1.0224,1.0719,16.95240200962249,TB@ATL,Lead back in a leading script: TB averages 6.8 rush attempts while leading (88th pct) and nearly all of Irving's 89.9% carry share shifts to him; 0.11 red-zone carry share rises with the lead.
+2026,16,analyst,00-0034855,Baker Mayfield,TB,QB,yellow,0.984,1.0335,17.278788767763555,TB@ATL,6th-pct explosive pass rate and pressure exposure in a game with few scoring drives.
+2026,16,analyst,00-0040129,Emeka Egbuka,TB,WR,yellow,1.0112,1.0335,10.18278906976119,TB@ATL,More team pass attempts; 0.185 expected target share.
+2026,16,analyst,00-0041048,Ted Hurst III,TB,WR,yellow,0.9839,1.0335,9.86508020683438,TB@ATL,More team pass attempts; 0.177 expected target share.
+2026,16,analyst,00-0038129,Cade Otton,TB,TE,yellow,0.9505,1.0335,7.898149378424268,TB@ATL,Low efficiency on fixed share.
+2026,16,analyst,00-0035710,Daniel Jones,ATL,QB,yellow,0.984,1.0669,13.85662046862366,TB@ATL,Inefficient passing into a top takeaway defense.
+2026,16,analyst,00-0036970,Kyle Pitts Sr.,ATL,TE,yellow,1.0335,1.1549,11.754780104611916,TB@ATL,0.271 expected target share and red-zone role on an efficient offense.
+2026,16,analyst,00-0037741,Jahan Dotson,ATL,WR,yellow,1.0112,1.0335,9.706772291682341,TB@ATL,0.209 expected target share on an efficient offense.
+2026,16,analyst,00-0041044,Zachariah Branch,ATL,WR,yellow,0.9839,1.0335,9.024355373737775,TB@ATL,0.175 expected target share on an efficient offense.
+2026,16,analyst,00-0037746,Brian Robinson Jr.,ATL,RB,yellow,1.0224,1.0719,12.067108101566786,TB@ATL,0.793 expected carry share in a leading script with clock-killing carries.
+2026,16,analyst,DST_TB,Buccaneers,TB,DST,yellow,1.0267,1.108,8.29,TB@ATL,ATL passing from behind into the league's top takeaway rate defense.
+2026,16,analyst,DST_ATL,Falcons,ATL,DST,yellow,1.0155,1.0672,7.055,TB@ATL,Low points allowed and pressure chances on a TB line with an 81st-pct sack rate.
+2026,16,analyst,00-0040429,Josh Williams,TB,RB,yellow,1.0111,1.0334,8.393545380039573,TB@ATL,Passing-down back gains snaps when TB trails; 0.087 expected target share rises.
+2026,16,analyst,00-0036906,Khalil Herbert,ATL,RB,yellow,1.0,1.0334,4.9292466031570905,TB@ATL,Possible passing-down role while trailing; small 0.068 expected target share.
+2026,16,analyst,00-0041562,Fernando Mendoza,LV,QB,yellow,0.9683,1.036,22.442350844647237,TEN@LV,Fewer possessions and inefficient dropbacks.
+2026,16,analyst,00-0039338,Brock Bowers,LV,TE,yellow,1.0268,1.0945,22.398,TEN@LV,Top of the LV target tree at an expected 0.295 share with Mayer out.
+2026,16,analyst,00-0038563,Tre Tucker,LV,WR,yellow,0.9887,1.0053,12.27,TEN@LV,Fewer productive dropbacks.
+2026,16,analyst,00-0040729,Jack Bech,LV,WR,yellow,1.0,1.0165,5.5680000000000005,TEN@LV,Expected target share 0.146 rising with Mayer's vacated targets. Unstable floor (lowest game touch share 0.026).
+2026,16,analyst,00-0040122,Ashton Jeanty,LV,RB,yellow,1.0102,1.0307,20.72968446860542,TEN@LV,"Leading script plus a 0.5 red-zone carry share means more short scoring chances, though LV's rush_attempts_leading is low (2.07 a game)."
+2026,16,analyst,00-0040878,Mike Washington Jr.,LV,RB,yellow,0.9685,0.9992,7.6319899410138925,TEN@LV,Trailing script cuts the RB2 role.
+2026,16,analyst,00-0035261,Tony Pollard,TEN,RB,yellow,0.999,1.0195,21.075439402821353,TEN@LV,Efficient rushing with a lead. A 0.648 red-zone carry share makes him the scoring outlet even at a reduced 0.77 carry share.
+2026,16,analyst,00-0040676,Cam Ward,TEN,QB,yellow,0.9415,1.0092,21.46159717922443,TEN@LV,A low-scoring game and TEN's explosive pass rate is at the 0.12 percentile.
+2026,16,analyst,00-0040522,Xavier Restrepo,TEN,WR,yellow,1.0102,1.0472,15.468,TEN@LV,Catch-up targets with Tate's 24.1% vacated. Expected target share 0.216 is the highest among TEN receivers.
+2026,16,analyst,00-0040170,Elic Ayomanor,TEN,WR,yellow,0.9415,1.0472,15.228000000000002,TEN@LV,Fewer red-zone trips.
+2026,16,analyst,DST_LV,Raiders,LV,DST,yellow,1.0452,1.0452,5.859999999999999,TEN@LV,Low-scoring game. LV def_takeaway_rate is at the 0.88 percentile.
+2026,16,analyst,DST_TEN,Titans,TEN,DST,yellow,1.0247,1.0247,5.845,TEN@LV,Low-scoring game against an LV line that allows QB hits (0.88 percentile).
+2026,16,analyst,00-0040584,Gunnar Helm,TEN,TE,yellow,0.9795,1.0102,12.192,TEN@LV,Fewer targets in a run-led game.
