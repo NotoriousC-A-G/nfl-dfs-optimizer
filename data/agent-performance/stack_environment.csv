@@ -93,3 +93,13 @@ season,week,agent_id,strategy_name,stack_team,stack_size,opp_team,stack_implied_
 2026,15,short_field,Short Field,TB,4,NO,25.0,18.5,43.5,5,11,0.4905,0.396,"b1 41%: TB leads into Q4 but mostly through defense and field position, not rushing efficiency.",reconstructed
 2026,15,volume_anchor,Volume Anchor,DEN,3,LV,26.0,19.5,45.5,4,11,0.2675,0,"b2 45%: LV protection holds up, DEN still leads into Q4 on a run-first script.",reconstructed
 2026,15,chalk_anchor,Chalk Anchor,IND,3,TEN,22.5,24.0,46.5,3,11,0.36,0.36,"b0 30%: TEN leads late and the game stays short: a run-weighted, low-possession grind.",reconstructed
+2026,16,shootout_stack,Shootout Stack,BUF,3,DEN,27.75,24.75,52.5,1,3,0.675,0,b1 40%: BUF wins from a clean pocket: efficient passing (pass_epa percentile 1.0) plus Cook in the lead; DEN is pushed to pass.,build
+2026,16,contrarian_game,Contrarian Game,CHI,3,GB,25.5,22.0,47.5,2,3,0.522,0.108,b1 38%: CHI wins a controlled game; GB's protection holds but the Bears' ball-control run game shortens the game.,build
+2026,16,chalk_pivot,Chalk Pivot,CHI,6,GB,25.5,22.0,47.5,2,3,0.522,0.108,b1 38%: CHI wins a controlled game; GB's protection holds but the Bears' ball-control run game shortens the game.,build
+2026,16,short_field,Short Field,SEA,5,LAR,22.0,18.5,40.5,3,3,0,0,"b1 38%: Short game, LAR's run game stalls against SEA's run defense: a low-play, low-scoring slog.",build
+2026,16,volume_anchor,Volume Anchor,BUF,5,DEN,27.75,24.75,52.5,1,3,0.675,0,b1 40%: BUF wins from a clean pocket: efficient passing (pass_epa percentile 1.0) plus Cook in the lead; DEN is pushed to pass.,build
+2026,16,chalk_anchor,Chalk Anchor,CHI,3,GB,25.5,22.0,47.5,2,3,0.522,0.108,b1 38%: CHI wins a controlled game; GB's protection holds but the Bears' ball-control run game shortens the game.,build
+2026,16,operator,L1,,2,,,,,,8,,,,reconstructed
+2026,16,operator,L2,,2,,,,,,8,,,,reconstructed
+2026,16,operator,L3,CAR,3,PIT,22.75,19.75,42.5,4,8,0.2163,0.2163,"b2 32%: Carolina wins comfortably: Pittsburgh cannot run, Howard is stuck in long-yardage passing downs, and Carolina closes it out with Hubbard.",reconstructed
+2026,16,operator,XM-L1,,2,,,,,,8,,,,reconstructed
