@@ -33,74 +33,94 @@ from nfl_dfs.storage.contest_results_store import ContestResult, save_contest_re
 from nfl_dfs.storage.slate_snapshot_store import load_latest_slate_snapshot
 
 SEASON = 2026
-WEEK = 15
+WEEK = 16
 
 # (display_name, position_label, team) -- position_label is the DK roster-slot label (FLEX for
 # the flex slot, not the player's real position), matching every other writer of this field
 # (see `tracking/name_matching.parse_player_token`'s "Name (POS-TEAM)" contract).
 OPERATOR_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
-    # Week 15 main slate (Sun 12/20), final locked rosters (hand-built; see DK GameCenter).
+    # Week 16 Sunday main slate (12/27, DG 158533), final locked rosters (hand-built; scores confirmed vs DK).
     "L1": [
-        ("Anthony Richardson Sr.", "QB", "IND"),
+        ("Fernando Mendoza", "QB", "LV"),
         ("Chuba Hubbard", "RB", "CAR"),
         ("Sean Tucker", "RB", "TB"),
+        ("Quentin Johnston", "WR", "LAC"),
+        ("Ja'Kobi Lane", "WR", "BAL"),
         ("Harrison Wallace III", "WR", "ARI"),
-        ("Tee Higgins", "WR", "CIN"),
-        ("Carnell Tate", "WR", "TEN"),
-        ("Isaiah Likely", "TE", "NYG"),
-        ("Kyren Williams", "FLEX", "LAR"),
-        ("Texans", "DST", "HOU"),
+        ("Brock Bowers", "TE", "LV"),
+        ("Tony Pollard", "FLEX", "TEN"),
+        ("Chargers", "DST", "LAC"),
     ],
     "L2": [
-        ("Jordan Love", "QB", "GB"),
-        ("Tyler Allgeier", "RB", "ARI"),
+        ("Justin Herbert", "QB", "LAC"),
+        ("Christian McCaffrey", "RB", "SF"),
         ("Sean Tucker", "RB", "TB"),
-        ("Pat Bryant", "WR", "DEN"),
-        ("Ja'Marr Chase", "WR", "CIN"),
-        ("Christian Watson", "WR", "GB"),
-        ("Kyle Pitts Sr.", "TE", "ATL"),
-        ("Brock Bowers", "FLEX", "LV"),
-        ("Buccaneers", "DST", "TB"),
+        ("Quentin Johnston", "WR", "LAC"),
+        ("Tetairoa McMillan", "WR", "CAR"),
+        ("Xavier Restrepo", "WR", "TEN"),
+        ("George Kittle", "TE", "SF"),
+        ("Kyle Pitts Sr.", "FLEX", "ATL"),
+        ("49ers", "DST", "SF"),
     ],
     "L3": [
-        ("Shedeur Sanders", "QB", "CLE"),
-        ("Raheim Sanders", "RB", "CLE"),
-        ("Jonathan Taylor", "RB", "IND"),
-        ("KC Concepcion Jr.", "WR", "CLE"),
-        ("CeeDee Lamb", "WR", "DAL"),
-        ("Malik Nabers", "WR", "NYG"),
+        ("Bryce Young", "QB", "CAR"),
+        ("Tyler Allgeier", "RB", "ARI"),
+        ("Christian McCaffrey", "RB", "SF"),
+        ("Tetairoa McMillan", "WR", "CAR"),
+        ("Xavier Restrepo", "WR", "TEN"),
+        ("Tre Tucker", "WR", "LV"),
         ("Tommy Tremble", "TE", "CAR"),
-        ("Konata Mumpfield", "FLEX", "LAR"),
-        ("Texans", "DST", "HOU"),
+        ("Ashton Jeanty", "FLEX", "LV"),
+        ("Buccaneers", "DST", "TB"),
+    ],
+}
+
+# Christmas Day slate (Fri 12/25, DG 158575, 3 games) -- logged as "XM-L1" (same convention as week 12's "TG-L*"),
+# priced from the Christmas snapshot, not the Sunday one.
+XMAS_SNAPSHOT = "data/snapshots/2026-16_123643.json"
+XMAS_LINEUPS: dict[str, list[tuple[str, str, str]]] = {
+    "XM-L1": [
+        ("Bo Nix", "QB", "DEN"),
+        ("James Cook III", "RB", "BUF"),
+        ("Kyle Monangai", "RB", "CHI"),
+        ("DJ Moore", "WR", "BUF"),
+        ("Pat Bryant", "WR", "DEN"),
+        ("Savion Williams", "WR", "GB"),
+        ("Colby Parkinson", "TE", "LAR"),
+        ("Jaxon Smith-Njigba", "FLEX", "SEA"),
+        ("Seahawks", "DST", "SEA"),
     ],
 }
 
 # (lineup_label, contest_name, entries, positions_paid, total_prizes, rank, fpts, winnings), from the DK
-# contest-entry-history export + GameCenter screenshots. 22 entries, 8 cashed ($130 on $163 fees). Scores: L1 134.70, L2 169.80, L3 98.32.
-# The 3 $750 Singleback entries (155.90/138.28/103.22) were Chris's non-official variants and are deliberately NOT logged here.
+# contest-entry-history export + GameCenter screenshots. Hand entries only: XM-L1 160.14 (5 entries, $82 on $45.50),
+# L1 144.54 (7, $88 on $49.50), L2 116.92 (7, $0 on $49.50), L3 111.58 (5, $0 on $41.50). The builder-agent lineups'
+# mini-MAX entries (5 Sunday + 6 Christmas, $0.50 each) are tracking-only and NOT logged here.
 CONTEST_RESULTS: list[tuple[str, str, int, int, float, int, float, float]] = [
-    ('L1', 'NFL $125K FAIR CATCH [SINGLE ENTRY]', 12254, 2563, 125000.0, 6017, 134.7, 0.0),
-    ('L1', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 52551, 134.7, 0.0),
-    ('L2', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 6833, 169.8, 50.0),
-    ('L3', 'NFL $2.5M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 117349, 24400, 2500000.0, 107479, 98.32, 0.0),
-    ('L2', 'NFL $10K PYLON [SINGLE ENTRY]', 3963, 1018, 10000.0, 271, 169.8, 6.0),
-    ('L1', 'NFL $20K PYLON [SINGLE ENTRY]', 7927, 2011, 20000.0, 3741, 134.7, 0.0),
-    ('L1', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 3889, 134.7, 0.0),
-    ('L2', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 582, 169.8, 6.0),
-    ('L3', 'NFL $20K TRIPLE OPTION [3 ENTRY MAX, $5K TO 1ST]', 7927, 1655, 20000.0, 7379, 98.32, 0.0),
-    ('L2', 'NFL $25K HUDDLE [SINGLE ENTRY]', 5945, 1245, 25000.0, 411, 169.8, 15.0),
-    ('L1', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 73647, 134.7, 0.0),
-    ('L2', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 9328, 169.8, 8.0),
-    ('L3', 'NFL $450K PLAY-ACTION [20 ENTRY MAX]', 178359, 46370, 450000.0, 160092, 98.32, 0.0),
-    ('L1', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 52428, 134.7, 0.0),
-    ('L2', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 6797, 169.8, 12.0),
-    ('L3', 'NFL $500K FLEA FLICKER [$100K TO 1ST]', 118906, 25250, 500000.0, 108380, 98.32, 0.0),
-    ('L2', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 312, 169.8, 30.0),
-    ('L3', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 4592, 98.32, 0.0),
-    ('L1', 'NFL $60K HUDDLE [SINGLE ENTRY]', 14268, 2870, 60000.0, 6781, 134.7, 0.0),
-    ('L1', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 41098, 134.7, 0.0),
-    ('L2', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 5431, 169.8, 3.0),
-    ('L3', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 95124, 25666, 80000.0, 86085, 98.32, 0.0),
+    ('L1', 'NFL $20K PYLON [SINGLE ENTRY]', 7501, 2011, 20000.0, 1023, 144.54, 5.0),
+    ('L2', 'NFL $25K HUDDLE [SINGLE ENTRY]', 5945, 1245, 25000.0, 3712, 116.92, 0.0),
+    ('L2', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 3068, 116.92, 0.0),
+    ('L1', 'NFL $60K HUDDLE [SINGLE ENTRY]', 14133, 2870, 60000.0, 1874, 144.54, 10.0),
+    ('L3', 'NFL $125K MINI-MAX [150 ENTRY MAX]', 297265, 65750, 125000.0, 192836, 111.58, 0.0),
+    ('L2', 'NFL $125K MINI-MAX [150 ENTRY MAX]', 297265, 65750, 125000.0, 163666, 116.92, 0.0),
+    ('L1', 'NFL $125K MINI-MAX [150 ENTRY MAX]', 297265, 65750, 125000.0, 34309, 144.54, 1.0),
+    ('L1', 'NFL $125K FAIR CATCH [SINGLE ENTRY]', 12254, 2563, 125000.0, 1668, 144.54, 25.0),
+    ('L2', 'NFL $10K PYLON [SINGLE ENTRY]', 3963, 1018, 10000.0, 2477, 116.92, 0.0),
+    ('L3', 'NFL $50K FAIR CATCH [SINGLE ENTRY]', 4901, 1046, 50000.0, 3582, 111.58, 0.0),
+    ('L3', 'NFL $2.25M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 105882, 21250, 2250000.0, 73149, 111.58, 0.0),
+    ('L2', 'NFL $2.25M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 105882, 21250, 2250000.0, 62938, 116.92, 0.0),
+    ('L1', 'NFL $2.25M FANTASY FOOTBALL MILLIONAIRE [$1M TO 1ST]', 105882, 21250, 2250000.0, 12979, 144.54, 40.0),
+    ('L3', 'NFL $400K PLAY-ACTION [20 ENTRY MAX]', 157193, 34890, 400000.0, 104525, 111.58, 0.0),
+    ('L2', 'NFL $400K PLAY-ACTION [20 ENTRY MAX]', 157193, 34890, 400000.0, 89461, 116.92, 0.0),
+    ('L1', 'NFL $400K PLAY-ACTION [20 ENTRY MAX]', 157193, 34890, 400000.0, 18050, 144.54, 5.0),
+    ('L3', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 90214, 25666, 80000.0, 60263, 111.58, 0.0),
+    ('L2', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 90214, 25666, 80000.0, 51456, 116.92, 0.0),
+    ('L1', 'NFL $80K FIRST DOWN [20 ENTRY MAX]', 90214, 25666, 80000.0, 10695, 144.54, 2.0),
+    ('XM-L1', 'NFL $50K HOLIDAY HUDDLE [SINGLE ENTRY]', 11890, 2495, 50000.0, 1194, 160.14, 10.0),
+    ('XM-L1', 'NFL $75K FAIR CATCH [SINGLE ENTRY]', 7352, 1524, 75000.0, 852, 160.14, 25.0),
+    ('XM-L1', 'NFL $100K MINI-MAX [150 ENTRY MAX]', 237812, 49940, 100000.0, 17910, 160.14, 1.0),
+    ('XM-L1', 'NFL $2.25M MERRY MILLIONAIRE [$1M TO 1ST]', 105882, 21250, 2250000.0, 9027, 160.14, 40.0),
+    ('XM-L1', 'NFL $250K SLEIGH-ACTION [20 ENTRY MAX]', 99088, 24253, 250000.0, 8331, 160.14, 6.0),
 ]
 
 
@@ -139,6 +159,18 @@ def main() -> None:
     agent_rows = []
     for strategy_name, roster in OPERATOR_LINEUPS.items():
         row = _build_agent_result_row(strategy_name, roster, pool_by_key)
+        agent_rows.append(row)
+        print(f"{strategy_name}: proj_total={row.proj_total} salary={row.salary} ({len(row.players)} players)")
+        if row.salary > 50000:
+            raise ValueError(f"{strategy_name}: salary {row.salary} exceeds the $50,000 cap -- check the roster")
+
+    import json as _json
+    from pathlib import Path as _Path
+
+    xmas_snapshot = _json.loads(_Path(XMAS_SNAPSHOT).read_text())
+    xmas_pool = {(row["identity"]["display_name"], row["team"]): row for row in xmas_snapshot["player_pool"]}
+    for strategy_name, roster in XMAS_LINEUPS.items():
+        row = _build_agent_result_row(strategy_name, roster, xmas_pool)
         agent_rows.append(row)
         print(f"{strategy_name}: proj_total={row.proj_total} salary={row.salary} ({len(row.players)} players)")
         if row.salary > 50000:

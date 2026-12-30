@@ -55,7 +55,7 @@ from nfl_dfs.ingestion.nflverse_schedule import import_schedules
 from nfl_dfs.tracking.weather_log import read_log as read_weather_log, season_checks
 
 SEASON = 2026
-WEEK = 15
+WEEK = 16
 
 OUTPUT_PATH = "dashboard_output/postmortem.html"
 
@@ -124,7 +124,7 @@ def main() -> None:
     # adjustments we made because of what earlier postmortems showed (data/agent-performance/adjustments_log.csv).
     learning = assemble_learning(SEASON, weekly=weekly, pbp=pbp, team_game_table=team_game_metrics(pbp))
     lineup_avgs: dict[int, float] = {}
-    agent_rows = [r for r in read_agent_results() if r.season == SEASON and r.agent_id == "operator" and r.total_dk_score is not None and not str(r.strategy_name).startswith("TG")]
+    agent_rows = [r for r in read_agent_results() if r.season == SEASON and r.agent_id == "operator" and r.total_dk_score is not None and not str(r.strategy_name).startswith(("TG", "XM"))]
     for wk in sorted({r.week for r in agent_rows}):
         scores = [r.total_dk_score for r in agent_rows if r.week == wk]
         lineup_avgs[wk] = sum(scores) / len(scores)
